@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from html import escape as esc
-import re, json, sys, base64, markdown
+import argparse, re, json, base64, markdown
 
 src = Path(__file__).resolve().parent
 root = src.parent
@@ -29,7 +29,8 @@ files = [
 
 def download(file, label):
     assert file in files
-    return f'<a download="{file.replace("/","-")}" href="{data((ep/file).read_bytes())}">{label}</a>'
+    name = file.replace("/", "-")
+    return f'<a download="{name}" title="Descargar {name}" aria-label="Descargar {name}" href="{data((ep/file).read_bytes())}">{label}</a>'
 
 
 def seconds(mmss):
@@ -80,6 +81,17 @@ def article(name, key):
     return out
 
 
+def paragraphs(lines):
+    paragraph = []
+    for sentence in re.split(r'(?<=[.!?]) +', " ".join(lines)):
+        paragraph.append(sentence)
+        if len(" ".join(paragraph)) >= 240:
+            yield f'<p class="cue">{esc(" ".join(paragraph))}</p>'
+            paragraph.clear()
+    if paragraph:
+        yield f'<p class="cue">{esc(" ".join(paragraph))}</p>'
+
+
 def transcript():
     caps = [s.split(" ", 1) for s in (src / "capitulos.txt").read_text().splitlines()]
     rows = [[] for _ in caps]
@@ -88,26 +100,11 @@ def transcript():
         n, span, *lines = cue.splitlines()
         ts = span[3:8]
         i = max(j for j, c in enumerate(caps) if seconds(c[0]) <= seconds(ts))
-        rows[i].append(
-            f'<p class="cue">{timestamp(ts)}<span>{esc(" ".join(lines))}</span></p>'
-        )
+        rows[i].append(" ".join(lines))
     assert sum(map(len, rows)) == 226 and all(rows)
     return "".join(
-        part(f"texto-{i+1}", cap[1], "".join(rows[i]), cap[0])
+        part(f"texto-{i+1}", cap[1], "".join(paragraphs(rows[i])))
         for i, cap in enumerate(caps)
-    )
-
-
-def scripts():
-    return "".join(
-        part(
-            f"archivo-{i}",
-            name,
-            markup("```bash\n" + (ep / name).read_text().rstrip() + "\n```")
-            + download(name, "Descargar copia")
-            + f' <a hidden class="git" data-file="{name}">Ver en GitHub ↗</a>',
-        )
-        for i, name in enumerate(files, 1)
     )
 
 
@@ -122,7 +119,6 @@ def build(video=""):
         "guia": article("README.md", "guia"),
         "comandos": article("comandos.md", "cmd"),
         "texto": transcript(),
-        "scripts": scripts(),
         "creditos": credits,
         "github": cfg["github"],
         "yt": cfg["youtube_id"],
@@ -137,8 +133,13 @@ def build(video=""):
     return html
 
 
-(root / "docs/index.html").write_text(build())
-if "--local" in sys.argv:
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output", type=Path, default=root / "docs")
+parser.add_argument("--local", action="store_true")
+args = parser.parse_args()
+args.output.mkdir(parents=True, exist_ok=True)
+(args.output / "index.html").write_text(build())
+if args.local:
     dest = root.parent / "Lanzamiento"
     dest.mkdir(exist_ok=True)
     (dest / "Shebang.html").write_text(

@@ -1,8 +1,23 @@
 # Comandos de Fundamentos 01 · Shebang
 
-[Volver a la guía y preparar la copia temporal](README.md#el-mismo-archivo-antes-y-después)
+## Preparar una copia temporal
 
-Los minutos corresponden al inicio de la escritura en la edición T2. Ejecuta cada línea en la plataforma indicada. Los cambios de shell son interactivos. Espera a ver el nuevo prompt antes de escribir el siguiente comando. Las pruebas usan la carpeta temporal de la guía. Los errores de `CAT` y `ECHO` en Linux son parte del ejemplo.
+Desde la raíz del repositorio, abre Bash y prepara un directorio temporal. Así puedes repetir la edición del video sin cambiar los archivos de Git. Si descargaste un ZIP, `chmod` restaura los permisos necesarios en la copia.
+
+```bash
+bash
+```
+
+```bash
+cd fundamentos/01-shebang
+episodio="$PWD"
+taller=$(mktemp -d)
+cp sin-shebang/myscript.sh echo.sh tiempo.sh mac.sh portable.sh "$taller/"
+cd "$taller"
+chmod +x ./*.sh
+```
+
+Ejecuta los bloques de tu plataforma en esta carpeta. Cuando cambies de shell, espera a que aparezca el nuevo prompt antes de continuar.
 
 ## 00:36 · La primera ejecución en Bash
 
@@ -69,11 +84,11 @@ ECHO $SHELL
 
 ## 05:20 · Mayúsculas en Linux
 
-En pantalla usamos un contenedor desechable. El primer comando sobrescribe `/tmp/file.txt` si existe. En tu equipo utiliza la variante con rutas relativas de la guía.
+Usa la copia temporal. En Linux es normal que fallen `CAT` y `ECHO`.
 
 ```bash
-echo "shebang blog post medium" > /tmp/file.txt
-CAT /tmp/FILE.TXT
+echo "shebang blog post medium" > file.txt
+CAT FILE.TXT
 ECHO $SHELL
 ```
 
@@ -113,7 +128,7 @@ printf '%s\n' 'hello'
 
 ## 07:06 · El mismo archivo desde dos shells
 
-Al terminar, escribe `exit` una vez para volver al shell inicial.
+Ejecuta las líneas una por una. El último `exit` te devuelve al shell inicial.
 
 ```bash
 cat echo.sh
@@ -122,6 +137,7 @@ cat echo.sh
 exit
 /bin/bash
 ./echo.sh; echo
+exit
 ```
 
 ## 08:28 · Seguir una ejecución en Linux
@@ -132,7 +148,7 @@ strace -e execve bash -c ./myscript.sh
 
 ## 08:37 · El comando que se explica por partes
 
-Variante opcional de las diapositivas. La prueba anterior es suficiente para reproducir el resultado. Esta variante requiere permisos de administrador, sigue el shell actual y sus hijos y puede registrar argumentos sensibles. Úsala solo en un shell propio de laboratorio sin datos privados. `2>&1` une standard error con standard output. `&` deja el trabajo en segundo plano. Al terminar, identifica el trabajo con `jobs`, tráelo al frente con `fg` si es el único y detén la traza con Ctrl+C.
+Opcional. La prueba anterior basta para seguir el video. Esta variante requiere permisos de administrador y puede registrar argumentos sensibles. Úsala solo en un shell de laboratorio sin datos privados. Para detenerla, revisa `jobs`, usa `fg` si es el único trabajo y pulsa Ctrl+C.
 
 ```bash
 sudo strace -Tfp $$ 2>&1 | grep -E 'execve' &
@@ -167,18 +183,18 @@ echo $EPOCHREALTIME
 
 ## 11:37 · Las mismas variables en Bash 3.2
 
+En macOS, si `/bin/bash` es Bash 3.2, consulta sus variables.
+
 ```bash
-echo $BASH_VERSION
-echo "$EPOCHSECONDS"
-echo "$EPOCHREALTIME"
+/bin/bash -c 'printf "%s\n" "$BASH_VERSION" "$EPOCHSECONDS" "$EPOCHREALTIME"'
 ```
 
 ## 11:45 · Comparar con Bash 5
 
+Usa la ruta de Bash 5 que verificaste en tu equipo.
+
 ```bash
-echo $BASH_VERSION
-echo "$EPOCHSECONDS"
-echo "$EPOCHREALTIME"
+/opt/homebrew/bin/bash -c 'printf "%s\n" "$BASH_VERSION" "$EPOCHSECONDS" "$EPOCHREALTIME"'
 ```
 
 ## 12:04 · La espera en Linux
@@ -213,7 +229,7 @@ chmod +x mac.sh; head -1 mac.sh
 
 ## 13:36 · Configurar zsh en macOS
 
-Paso opcional. Puedes probarlo sin editar tu perfil con `PATH="/opt/homebrew/bin:$PATH" ./portable.sh`. Si quieres conservar el cambio, comprueba antes que esa ruta existe y guarda una copia de tu perfil. En `vi`, usa `i` para insertar la línea de [zshrc.example](zshrc.example) en un renglón propio. Pulsa Esc, escribe `:wq` y pulsa Enter. Ejecuta `source` solo si confías en el contenido de ese archivo.
+Paso opcional. Para editar el perfil, abre otra pestaña con zsh. Puedes probarlo sin editar tu perfil con `PATH="/opt/homebrew/bin:$PATH" ./portable.sh`. Si quieres conservar el cambio, comprueba antes que esa ruta existe y guarda una copia de tu perfil. En `vi`, usa `i` para insertar la línea de [zshrc.example](zshrc.example) en un renglón propio. Pulsa Esc, escribe `:wq` y pulsa Enter. Ejecuta `source` solo si confías en el contenido de ese archivo.
 
 ```bash
 vi ~/.zshrc
@@ -234,7 +250,7 @@ command -v bash
 
 ## 13:47 · Crear la variante con env
 
-Se vuelve a crear `portable.sh` en la copia temporal.
+Vuelve a la pestaña de Bash con la copia temporal.
 
 ```bash
 head -1 tiempo.sh
@@ -252,3 +268,12 @@ command -v bash
 ```
 
 Si sigues en el shell donde preparaste el taller, vuelve a la carpeta del episodio con `cd "$episodio"`. Los archivos originales siguen intactos.
+
+## Comprobar los ejemplos
+
+Desde la raíz del repositorio, ejecuta `bash comprobar.sh`. En Linux con `strace` también se comprueban las dos respuestas de `execve`. Con Docker puedes correr las pruebas de Linux desde macOS. La primera ejecución descarga una imagen de Debian e instala `strace` dentro del contenedor temporal. El repositorio queda montado en modo de solo lectura.
+
+```bash
+docker run --rm -v "$PWD:/repo:ro" -w /repo debian:bookworm-slim \
+  bash -c 'apt-get update -qq && apt-get install -y -qq strace && bash comprobar.sh'
+```

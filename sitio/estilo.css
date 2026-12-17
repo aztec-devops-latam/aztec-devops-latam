@@ -272,10 +272,6 @@ i + i + i {
   color: var(--a);
   border-color: currentColor;
 }
-.tabs small {
-  color: var(--mut);
-  font: 13px var(--code);
-}
 .body {
   display: grid;
   grid-template-columns: 255px minmax(0, 1fr);
@@ -409,13 +405,12 @@ dialog button {
   color: white;
 }
 .cue {
-  display: flex;
-  align-items: flex-start;
-  line-height: 1.55;
+  line-height: 1.7;
   margin: 12px 0;
 }
-section .git {
-  margin-left: 20px;
+a[download]::after {
+  content: " ↓";
+  font-weight: 600;
 }
 footer {
   background: #050d15;
@@ -510,9 +505,6 @@ iframe {
   nav a {
     font-size: 14px;
   }
-  nav a:first-child {
-    display: none;
-  }
   .buttons {
     gap: 15px;
     font-size: 15px;
@@ -546,9 +538,6 @@ iframe {
   }
 }
 @media (max-width: 480px) {
-  nav a[href="#archivos"] {
-    display: none;
-  }
   .stage p {
     font-size: 16px;
   }
@@ -557,9 +546,6 @@ iframe {
   }
   .tabs {
     gap: 17px;
-  }
-  .tabs small {
-    display: none;
   }
   .tabs a {
     font-size: 13px;

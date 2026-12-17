@@ -14,12 +14,7 @@ const github = cfg.gh || guess;
 if (/^[\w-]+\/[\w.-]+$/.test(github))
   all(".git").forEach((a) => {
     a.hidden = false;
-    a.href =
-      "https://github.com/" +
-      github +
-      (a.dataset.file
-        ? "/blob/main/fundamentos/01-shebang/" + a.dataset.file
-        : "");
+    a.href = "https://github.com/" + github;
   });
 all(".compare button").forEach(
   (btn, i) =>
