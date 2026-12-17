@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+*.swp
+*.mov
+*.mp4
+*.drp
+*.pptx
+*.wav
+*.zip
