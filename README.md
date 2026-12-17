@@ -1,6 +1,17 @@
-# Aztec DevOps LATAM
+<p align="center">
+  <a href="https://aztecdevopslatam.live/"><img src=".github/logo.svg" width="160" alt="Aztec DevOps LATAM"></a>
+</p>
 
-Abre el episodio, sigue los pasos en tu terminal y compara lo que ocurre en tu equipo con lo que ves en el video.
+<h1 align="center">Aztec DevOps LATAM</h1>
+
+<p align="center">Aprende DevOps en español con ejemplos que puedes ejecutar en tu terminal.<br>Cada episodio incluye una guía, comandos y la transcripción del video.</p>
+
+<p align="center">
+  <a href="https://aztecdevopslatam.live/">aztecdevopslatam.live</a>
+  · <a href="https://www.youtube.com/@AztecDevOpsLATAM"><img src=".github/youtube.svg" width="20" alt=""> YouTube @AztecDevOpsLATAM</a>
+</p>
+
+## Episodios
 
 <table>
   <thead>
