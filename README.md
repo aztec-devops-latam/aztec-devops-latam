@@ -14,7 +14,7 @@ Abre el episodio, sigue los pasos en tu terminal y compara lo que ocurre en tu e
         <ul>
           <li><a href="fundamentos/01-shebang/comandos.md">Comandos por minuto</a></li>
           <li><a href="fundamentos/01-shebang/README.md#el-mismo-archivo-antes-y-después">Comparar las dos versiones</a></li>
-          <li><a href="https://aztec-devops-latam.github.io/aztec-devops-latam/">Página del episodio</a></li>
+          <li><a href="https://aztecdevopslatam.live/fundamentos/shebang/">Página del episodio</a></li>
         </ul>
       </td>
     </tr>
