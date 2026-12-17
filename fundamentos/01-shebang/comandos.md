@@ -268,12 +268,3 @@ command -v bash
 ```
 
 Si sigues en el shell donde preparaste el taller, vuelve a la carpeta del episodio con `cd "$episodio"`. Los archivos originales siguen intactos.
-
-## Comprobar los ejemplos
-
-Desde la raíz del repositorio, ejecuta `bash comprobar.sh`. En Linux con `strace` también se comprueban las dos respuestas de `execve`. Con Docker puedes correr las pruebas de Linux desde macOS. La primera ejecución descarga una imagen de Debian e instala `strace` dentro del contenedor temporal. El repositorio queda montado en modo de solo lectura.
-
-```bash
-docker run --rm -v "$PWD:/repo:ro" -w /repo debian:bookworm-slim \
-  bash -c 'apt-get update -qq && apt-get install -y -qq strace && bash comprobar.sh'
-```
