@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Por qué funciona un script sin shebang? · Aztec DevOps LATAM</title>
+<meta name="description" content="Prueba el mismo script en Linux y macOS. Explora Bash, strace y ENOEXEC con comandos, archivos y la transcripción en español.">
+<style>@@css@@</style>
+<body data-gh="@@github@@" data-yt="@@yt@@" data-src="@@video@@">
+<header><div class="wrap bar"><a href="#inicio" class="brand">@@logo@@<b>Aztec DevOps <span>LATAM</span></b></a>
+<nav><a href="#guia">Fundamentos</a><a href="#archivos">Scripts</a><a class="git" hidden>GitHub ↗</a></nav></div></header>
+<main id="inicio">
+<div class="hero"><div class="wrap stage">
+<div><div class="kicker">Fundamentos <em>/</em> 01 <em>·</em> 15 min</div>
+<h1>¿Por qué funciona<br> un script <span>sin<br> shebang?</span></h1>
+<p>El mismo archivo, dos respuestas del kernel y un mensaje idéntico en la terminal. Prueba qué cambia al agregar la primera línea.</p>
+<div class="buttons"><button id="play" data-at="0" hidden>▶ &nbsp; Ver episodio</button><a href="#comandos">Ver comandos ↓</a></div></div>
+<div class="example">
+<div class="window"><div class="cap"><i></i><i></i><i></i><strong>myscript.sh</strong></div>
+<div class="compare"><button aria-pressed="true">Sin shebang</button><button aria-pressed="false">Con shebang</button></div>
+<div class="lines"><div id="first" hidden><b>#!/bin/bash</b></div><div><u>if</u> [[ <b>5</b> -lt <b>6</b> ]]<u>;</u> <u>then</u></div><div>  <span>echo</span> <b>"I'm running!!"</b></div><div><u>fi</u></div></div>
+<div class="response" aria-live="polite"><span>❯</span> ./myscript.sh<br><small>execve</small> <b id="exit">→ −1 ENOEXEC</b><br>I'm running!!</div></div>
+<div id="explain">Bash interpreta el archivo tras el error del kernel.</div></div>
+</div></div>
+<div id="recursos"><div class="wrap tabs"><a href="#guia">Guía práctica</a><a href="#comandos">Comandos <small>28</small></a><a href="#transcripcion">Transcripción</a><a href="#archivos">Archivos</a></div></div>
+<div class="wrap body"><aside><div class="side"><label for="search">Buscar en esta sección</label><input id="search" type="search" placeholder="Buscar…"><details open><summary>En esta página</summary><div id="toc"></div></details></div></aside>
+<div id="content">
+<p hidden id="none" role="status">No encontramos ese texto. Prueba con otra palabra.</p>
+<article id="guia">@@guia@@</article>
+<article id="comandos" hidden><p>Usa la <a href="#guia-1">copia temporal de la guía</a>. Ejecuta las líneas una a una en el sistema indicado. Los errores de <code>CAT</code> y <code>ECHO</code> en Linux son parte de la prueba.</p>@@comandos@@</article>
+<article id="transcripcion" hidden>@@texto@@</article>
+<article id="archivos" hidden><p>Las dos variantes de <code>myscript.sh</code> se descargan con un prefijo para distinguirlas. <a class="git" hidden>Ver el repositorio ↗</a></p>@@scripts@@</article>
+</div></div>
+</main>
+<footer><div class="wrap"><b>Aztec DevOps LATAM</b><ul>@@creditos@@</ul><a href="https://medium.com/@jcroyoaun/a-deeper-view-into-the-shebang-for-linux-scripting-4a26395df49d">Artículo original en inglés ↗</a><a href="#inicio">Volver arriba ↑</a></div></footer>
+<dialog aria-label="Episodio 01"><form method="dialog"><button>Cerrar ×</button></form><video controls playsinline preload="none" hidden><track label="Español" kind="captions" srclang="es" src="@@vtt@@"></video><div id="embed"></div></dialog>
+<script>@@js@@</script>
+</body></html>

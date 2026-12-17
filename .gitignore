@@ -8,3 +8,6 @@
 *.pptx
 *.wav
 *.zip
+
+.venv/
+__pycache__/

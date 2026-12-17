@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Por qué funciona un script sin shebang? · Aztec DevOps LATAM</title>
+<meta name="description" content="Prueba el mismo script en Linux y macOS. Explora Bash, strace y ENOEXEC con comandos, archivos y la transcripción en español.">
+<style>:root {
+  --bg: #08121c;
+  --line: #243640;
+  --a: #51e4ce;
+  --g: #ffd564;
+  --mut: #a7bdca;
+  --code: "JetBrains Mono NL", Menlo, Consolas, monospace;
+  color-scheme: dark;
+  scroll-padding-top: 91px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f1f6f9;
+  font:
+    17px/1.65 "Avenir Next",
+    system-ui,
+    sans-serif;
+}
+a {
+  color: var(--a);
+  text-decoration: none;
+}
+a:hover,
+summary:hover {
+  color: white;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--g);
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  width: min(1160px, 90vw);
+  margin: auto;
+}
+header {
+  background: #070f17;
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+nav,
+.brand,
+.tabs,
+.buttons,
+footer .wrap {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.bar {
+  height: 82px;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 21px;
+  color: white;
+  letter-spacing: -0.8px;
+  gap: 13px;
+}
+.brand svg {
+  width: 61px;
+}
+.brand span,
+h1 span,
+.lines span,
+.response span {
+  color: var(--a);
+}
+nav a {
+  font-size: 15px;
+  color: #c0d0da;
+  font-weight: 600;
+}
+.hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 74% 62%, #10343899, transparent 58%), #08131e;
+  overflow: hidden;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#38747588 0.85px, transparent 1.2px) 0 0/22px 22px;
+  mask-image: linear-gradient(90deg, transparent 29%, #000);
+}
+.stage {
+  display: grid;
+  grid-template-columns: 1.13fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding: 66px 0 60px;
+  position: relative;
+}
+.kicker,
+summary,
+aside label {
+  font: 700 13px var(--code);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: var(--g);
+}
+em {
+  color: #8398a7;
+  margin: 0 6px;
+  font-style: normal;
+}
+h1 {
+  font-size: clamp(44px, 4.8vw, 72px);
+  line-height: 1.055;
+  letter-spacing: -0.043em;
+  margin: 24px 0;
+  font-weight: 700;
+}
+.stage p {
+  color: #bed0dc;
+  max-width: 490px;
+  margin: 0 0 31px;
+  font-size: 18px;
+  line-height: 1.58;
+}
+.buttons {
+  gap: 24px;
+  font-weight: 700;
+  font-size: 16px;
+}
+#play {
+  background: var(--a);
+  color: #041b1e;
+  padding: 13px 24px;
+  border-radius: 7px;
+  font-weight: 750;
+}
+#play:hover {
+  background: #8cfde6;
+}
+.buttons a {
+  color: #edf4fa;
+  border-bottom: 1px solid #4d6971;
+  padding: 7px 0;
+}
+.window {
+  background: #08111e;
+  border: 1px solid #39626b;
+  border-radius: 15px;
+  box-shadow: 0 25px 50px #0004;
+  overflow: hidden;
+}
+.cap {
+  background: #102534;
+  color: #d4dfec;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  font: 14px var(--code);
+}
+i {
+  background: #fa8277;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+}
+i + i {
+  background: var(--g);
+}
+i + i + i {
+  background: var(--a);
+}
+.cap strong {
+  margin: auto;
+  position: relative;
+  left: -20px;
+}
+.compare {
+  display: flex;
+  padding: 16px 23px 4px;
+  gap: 6px;
+}
+.compare button {
+  font: 600 14px/2.2 system-ui;
+  padding: 1px 14px;
+  border-radius: 5px;
+  color: var(--mut);
+}
+.compare button[aria-pressed="true"] {
+  color: var(--a);
+  background: #14353a;
+}
+.lines,
+.response {
+  font: clamp(15px, 1.34vw, 19px) / 1.7 var(--code);
+  padding: 15px 28px;
+  counter-reset: line;
+}
+.lines {
+  height: 8.4em;
+}
+.lines div {
+  white-space: pre;
+  counter-increment: line;
+}
+.lines div:before {
+  content: counter(line);
+  margin-right: 23px;
+  color: #7d9caf;
+}
+.lines u {
+  color: #d2a5ff;
+  text-decoration: none;
+}
+.lines b,
+.response b {
+  color: var(--g);
+  font-weight: 500;
+}
+.response {
+  border-top: 1px solid var(--line);
+  background: #0a1521;
+  padding-bottom: 22px;
+}
+.response small {
+  font-size: 1em;
+  color: var(--mut);
+}
+#explain {
+  color: #b7ced6;
+  font-size: 15px;
+  text-align: center;
+  padding: 16px 2px 0;
+}
+#recursos {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #0b1823;
+  border-block: 1px solid var(--line);
+}
+.tabs {
+  overflow: auto;
+  white-space: nowrap;
+  gap: 36px;
+}
+.tabs a {
+  padding: 19px 0 16px;
+  display: block;
+  color: #a7bac7;
+  border-bottom: 3px solid transparent;
+  font-size: 16px;
+  font-weight: 650;
+}
+.tabs a[aria-current] {
+  color: var(--a);
+  border-color: currentColor;
+}
+.tabs small {
+  color: var(--mut);
+  font: 13px var(--code);
+}
+.body {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 7%;
+  padding-block: 56px 96px;
+}
+.side {
+  position: sticky;
+  top: 98px;
+}
+.side label {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+}
+input {
+  width: 100%;
+  background: #0c1a27;
+  border: 1px solid #324755;
+  border-radius: 6px;
+  padding: 9px 14px;
+  margin: 12px 0 24px;
+  outline-color: var(--a);
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+#toc {
+  max-height: calc(100vh - 280px);
+  overflow: auto;
+}
+#toc a {
+  display: block;
+  border-left: 2px solid var(--line);
+  padding: 7px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b6c7d1;
+}
+#toc a:hover,
+#toc a[aria-current] {
+  border-color: var(--a);
+  color: var(--a);
+}
+section {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 26px;
+  margin-bottom: 36px;
+}
+h2 {
+  font-size: clamp(25px, 2.4vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  margin: 0 0 20px;
+}
+article p {
+  color: #ccdae2;
+  max-width: 74ch;
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 600;
+  color: var(--mut);
+  background: #101f2c;
+}
+td:first-child {
+  white-space: nowrap;
+  font-family: var(--code);
+  color: var(--g);
+}
+code {
+  font: 0.9em var(--code);
+  color: #9fe4dd;
+}
+pre {
+  margin: 0;
+  overflow: auto;
+  padding: 50px 20px 20px;
+  line-height: 1.55;
+}
+pre code {
+  color: #e5eefa;
+}
+.snippet {
+  position: relative;
+  background: #0c1a28;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 20px 0;
+}
+.copy,
+.stamp,
+dialog button {
+  font: 600 13px var(--code);
+  padding: 7px 10px;
+  background: #14353a;
+  color: var(--a);
+  border-radius: 5px;
+}
+.stamp {
+  margin-right: 15px;
+  vertical-align: middle;
+}
+.stamp:disabled {
+  color: var(--mut);
+  background: transparent;
+  cursor: auto;
+}
+.copy {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+}
+.copy:hover,
+.stamp:enabled:hover {
+  color: white;
+}
+.cue {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+section .git {
+  margin-left: 20px;
+}
+footer {
+  background: #050d15;
+  padding: 34px 0;
+}
+footer .wrap {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+footer ul:empty {
+  display: none;
+}
+dialog {
+  width: min(1000px, 96vw);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+dialog::backdrop {
+  background: #020812dd;
+}
+dialog form {
+  text-align: right;
+  margin-bottom: 10px;
+}
+video,
+iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 76vh;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-block: 32px;
+  }
+  .side {
+    position: static;
+  }
+  #toc {
+    max-height: 240px;
+  }
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding-block: 45px;
+  }
+  .stage p {
+    max-width: 640px;
+  }
+  h1 {
+    font-size: clamp(40px, 8.5vw, 67px);
+  }
+  h1 br {
+    display: none;
+  }
+  h1 span br {
+    display: inline;
+  }
+  .example {
+    width: min(560px, 100%);
+    margin: auto;
+    min-width: 0;
+  }
+  .hero:before {
+    mask-image: linear-gradient(transparent 25%, #000);
+  }
+  .tabs {
+    gap: 22px;
+  }
+  .tabs a {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 9px;
+  }
+  .brand svg {
+    width: 44px;
+  }
+  .bar {
+    height: 69px;
+    gap: 5px;
+  }
+  nav {
+    gap: 14px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  nav a:first-child {
+    display: none;
+  }
+  .buttons {
+    gap: 15px;
+    font-size: 15px;
+  }
+  .stamp {
+    margin: 0 9px 0 0;
+    padding: 6px;
+  }
+  .cue {
+    font-size: 16px;
+  }
+  aside,
+  #content {
+    min-width: 0;
+  }
+  .lines,
+  .response {
+    padding-inline: 16px;
+  }
+  .lines div:before {
+    margin-right: 15px;
+  }
+  .compare {
+    padding-left: 10px;
+  }
+  .compare button {
+    padding-inline: 10px;
+  }
+  #play {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 480px) {
+  nav a[href="#archivos"] {
+    display: none;
+  }
+  .stage p {
+    font-size: 16px;
+  }
+  .stage {
+    padding-top: 33px;
+  }
+  .tabs {
+    gap: 17px;
+  }
+  .tabs small {
+    display: none;
+  }
+  .tabs a {
+    font-size: 13px;
+  }
+  .lines,
+  .response {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+  .wrap {
+    width: 92vw;
+  }
+  td,
+  th {
+    padding: 10px 6px;
+  }
+  table {
+    font-size: 13px;
+  }
+  .buttons {
+    font-size: 14px;
+  }
+  #explain {
+    font-size: 14px;
+  }
+  .body {
+    padding-block: 25px;
+  }
+  h2 {
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<body data-gh="" data-yt="" data-src="">
+<header><div class="wrap bar"><a href="#inicio" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><title>Aztec DevOps LATAM</title>
+<polygon points="0,224 0,177 28,177 28,130 56,130 56,83 92,83 92,45 122,45 122,6 198,6 198,45 228,45 228,83 264,83 264,130 292,130 292,177 320,177 320,224" fill="#43DED0"/>
+<polygon points="146,45 146,25 174,25 174,45" fill="#08101C"/>
+<polygon points="0,207 320,207 320,224 0,224" fill="#1AACA7"/>
+<polygon points="138,206 182,206 182,224 138,224" fill="#FFD24E"/>
+<polyline fill="none" points="79.00,142.00 79.02,140.33 79.10,138.67 79.22,137.01 79.39,135.37 79.61,133.74 79.88,132.13 80.19,130.55 80.56,128.99 80.97,127.46 81.43,125.97 81.93,124.52 82.49,123.11 83.09,121.75 83.73,120.43 84.43,119.17 85.17,117.96 85.95,116.81 86.78,115.72 87.65,114.69 88.56,113.73 89.52,112.84 90.52,112.01 91.57,111.26 92.65,110.59 93.78,109.99 94.94,109.46 96.14,109.02 97.39,108.65 98.67,108.37 99.98,108.16 101.34,108.04 102.72,108.00 104.15,108.04 105.60,108.16 107.09,108.37 108.61,108.65 110.17,109.02 111.75,109.46 113.36,109.99 115.00,110.59 116.67,111.26 118.36,112.01 120.08,112.84 121.82,113.73 123.58,114.69 125.37,115.72 127.18,116.81 129.00,117.96 130.85,119.17 132.71,120.43 134.59,121.75 136.49,123.11 138.40,124.52 140.32,125.97 142.25,127.46 144.20,128.99 146.15,130.55 148.11,132.13 150.08,133.74 152.06,135.37 154.04,137.01 156.03,138.67 158.01,140.33 160.00,142.00 161.99,143.67 163.97,145.33 165.96,146.99 167.94,148.63 169.92,150.26 171.89,151.87 173.85,153.45 175.80,155.01 177.75,156.54 179.68,158.03 181.60,159.48 183.51,160.89 185.41,162.25 187.29,163.57 189.15,164.83 191.00,166.04 192.82,167.19 194.63,168.28 196.42,169.31 198.18,170.27 199.92,171.16 201.64,171.99 203.33,172.74 205.00,173.41 206.64,174.01 208.25,174.54 209.83,174.98 211.39,175.35 212.91,175.63 214.40,175.84 215.85,175.96 217.28,176.00 218.66,175.96 220.02,175.84 221.33,175.63 222.61,175.35 223.86,174.98 225.06,174.54 226.22,174.01 227.35,173.41 228.43,172.74 229.48,171.99 230.48,171.16 231.44,170.27 232.35,169.31 233.22,168.28 234.05,167.19 234.83,166.04 235.57,164.83 236.27,163.57 236.91,162.25 237.51,160.89 238.07,159.48 238.57,158.03 239.03,156.54 239.44,155.01 239.81,153.45 240.12,151.87 240.39,150.26 240.61,148.63 240.78,146.99 240.90,145.33 240.98,143.67 241.00,142.00 240.98,140.33 240.90,138.67 240.78,137.01 240.61,135.37 240.39,133.74 240.12,132.13 239.81,130.55 239.44,128.99 239.03,127.46 238.57,125.97 238.07,124.52 237.51,123.11 236.91,121.75 236.27,120.43 235.57,119.17 234.83,117.96 234.05,116.81 233.22,115.72 232.35,114.69 231.44,113.73 230.48,112.84 229.48,112.01 228.43,111.26 227.35,110.59 226.22,109.99 225.06,109.46 223.86,109.02 222.61,108.65 221.33,108.37 220.02,108.16 218.66,108.04 217.28,108.00 215.85,108.04 214.40,108.16 212.91,108.37 211.39,108.65 209.83,109.02 208.25,109.46 206.64,109.99 205.00,110.59 203.33,111.26 201.64,112.01 199.92,112.84 198.18,113.73 196.42,114.69 194.63,115.72 192.82,116.81 191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04 127.18,167.19 125.37,168.28 123.58,169.31 121.82,170.27 120.08,171.16 118.36,171.99 116.67,172.74 115.00,173.41 113.36,174.01 111.75,174.54 110.17,174.98 108.61,175.35 107.09,175.63 105.60,175.84 104.15,175.96 102.72,176.00 101.34,175.96 99.98,175.84 98.67,175.63 97.39,175.35 96.14,174.98 94.94,174.54 93.78,174.01 92.65,173.41 91.57,172.74 90.52,171.99 89.52,171.16 88.56,170.27 87.65,169.31 86.78,168.28 85.95,167.19 85.17,166.04 84.43,164.83 83.73,163.57 83.09,162.25 82.49,160.89 81.93,159.48 81.43,158.03 80.97,156.54 80.56,155.01 80.19,153.45 79.88,151.87 79.61,150.26 79.39,148.63 79.22,146.99 79.10,145.33 79.02,143.67 79.00,142.00" stroke="#08101C" stroke-width="28" stroke-linejoin="round"/>
+<polyline fill="none" points="191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04" stroke="#43DED0" stroke-width="40" stroke-linejoin="round"/>
+<polyline fill="none" points="192.82,116.81 191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04 127.18,167.19" stroke="#08101C" stroke-width="28" stroke-linejoin="round"/>
+<polyline fill="none" points="189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83" stroke="#FFD24E" stroke-width="13" stroke-linejoin="round"/>
+</svg><b>Aztec DevOps <span>LATAM</span></b></a>
+<nav><a href="#guia">Fundamentos</a><a href="#archivos">Scripts</a><a class="git" hidden>GitHub ↗</a></nav></div></header>
+<main id="inicio">
+<div class="hero"><div class="wrap stage">
+<div><div class="kicker">Fundamentos <em>/</em> 01 <em>·</em> 15 min</div>
+<h1>¿Por qué funciona<br> un script <span>sin<br> shebang?</span></h1>
+<p>El mismo archivo, dos respuestas del kernel y un mensaje idéntico en la terminal. Prueba qué cambia al agregar la primera línea.</p>
+<div class="buttons"><button id="play" data-at="0" hidden>▶ &nbsp; Ver episodio</button><a href="#comandos">Ver comandos ↓</a></div></div>
+<div class="example">
+<div class="window"><div class="cap"><i></i><i></i><i></i><strong>myscript.sh</strong></div>
+<div class="compare"><button aria-pressed="true">Sin shebang</button><button aria-pressed="false">Con shebang</button></div>
+<div class="lines"><div id="first" hidden><b>#!/bin/bash</b></div><div><u>if</u> [[ <b>5</b> -lt <b>6</b> ]]<u>;</u> <u>then</u></div><div>  <span>echo</span> <b>"I'm running!!"</b></div><div><u>fi</u></div></div>
+<div class="response" aria-live="polite"><span>❯</span> ./myscript.sh<br><small>execve</small> <b id="exit">→ −1 ENOEXEC</b><br>I'm running!!</div></div>
+<div id="explain">Bash interpreta el archivo tras el error del kernel.</div></div>
+</div></div>
+<div id="recursos"><div class="wrap tabs"><a href="#guia">Guía práctica</a><a href="#comandos">Comandos <small>28</small></a><a href="#transcripcion">Transcripción</a><a href="#archivos">Archivos</a></div></div>
+<div class="wrap body"><aside><div class="side"><label for="search">Buscar en esta sección</label><input id="search" type="search" placeholder="Buscar…"><details open><summary>En esta página</summary><div id="toc"></div></details></div></aside>
+<div id="content">
+<p hidden id="none" role="status">No encontramos ese texto. Prueba con otra palabra.</p>
+<article id="guia"><section id="guia-1" data-title="El mismo archivo antes y después"><h2>El mismo archivo antes y después</h2><div class="table"><table>
+<thead>
+<tr>
+<th>En el video</th>
+<th>Archivo del repositorio</th>
+<th>Qué cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00:00</td>
+<td><a download="sin-shebang-myscript.sh" href="data:text/plain;base64,aWYgW1sgNSAtbHQgNiBdXTsgdGhlbgogIGVjaG8gIkknbSBydW5uaW5nISEiCmZpCg==">sin-shebang/myscript.sh</a></td>
+<td>El primer renglón empieza con <code>if</code>.</td>
+</tr>
+<tr>
+<td>07:06</td>
+<td><a download="echo.sh" href="data:text/plain;base64,ZWNobyAtbiAiaGVsbG8iCg==">echo.sh</a></td>
+<td>Otro script sin shebang. Prueba <code>echo -n</code>.</td>
+</tr>
+<tr>
+<td>09:57</td>
+<td><a download="con-shebang-myscript.sh" href="data:text/plain;base64,IyEvYmluL2Jhc2gKaWYgW1sgNSAtbHQgNiBdXTsgdGhlbgogIGVjaG8gIkknbSBydW5uaW5nISEiCmZpCg==">con-shebang/myscript.sh</a></td>
+<td>Se añade <code>#!/bin/bash</code>. El resto del archivo es idéntico.</td>
+</tr>
+<tr>
+<td>11:51</td>
+<td><a download="tiempo.sh" href="data:text/plain;base64,IyEvYmluL2Jhc2gKc3RhcnRfdGltZT0kRVBPQ0hTRUNPTkRTCiMgU2ltdWxhbW9zIHVuYSB0YXJlYQpzbGVlcCAzCmVuZF90aW1lPSRFUE9DSFNFQ09ORFMKZWxhcHNlZF90aW1lPSQoKGVuZF90aW1lIC0gc3RhcnRfdGltZSkpCmVjaG8gIkxhIHRhcmVhIHRhcmTDsyAkZWxhcHNlZF90aW1lIHNlZ3VuZG9zIGVuIGNvbXBsZXRhcnNlLiIK">tiempo.sh</a></td>
+<td>Usa el Bash instalado en <code>/bin</code>.</td>
+</tr>
+<tr>
+<td>12:33</td>
+<td><a download="mac.sh" href="data:text/plain;base64,IyEvb3B0L2hvbWVicmV3L2Jpbi9iYXNoCnN0YXJ0X3RpbWU9JEVQT0NIU0VDT05EUwojIFNpbXVsYW1vcyB1bmEgdGFyZWEKc2xlZXAgMwplbmRfdGltZT0kRVBPQ0hTRUNPTkRTCmVsYXBzZWRfdGltZT0kKChlbmRfdGltZSAtIHN0YXJ0X3RpbWUpKQplY2hvICJMYSB0YXJlYSB0YXJkw7MgJGVsYXBzZWRfdGltZSBzZWd1bmRvcyBlbiBjb21wbGV0YXJzZS4iCg==">mac.sh</a></td>
+<td>Usa una ruta específica de Homebrew.</td>
+</tr>
+<tr>
+<td>13:23</td>
+<td><a download="portable.sh" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgYmFzaApzdGFydF90aW1lPSRFUE9DSFNFQ09ORFMKIyBTaW11bGFtb3MgdW5hIHRhcmVhCnNsZWVwIDMKZW5kX3RpbWU9JEVQT0NIU0VDT05EUwplbGFwc2VkX3RpbWU9JCgoZW5kX3RpbWUgLSBzdGFydF90aW1lKSkKZWNobyAiTGEgdGFyZWEgdGFyZMOzICRlbGFwc2VkX3RpbWUgc2VndW5kb3MgZW4gY29tcGxldGFyc2UuIgo=">portable.sh</a></td>
+<td><code>env</code> busca <code>bash</code> en <code>PATH</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Desde la raíz del repositorio, abre Bash y prepara un directorio temporal. Así puedes repetir la edición del video sin cambiar los archivos de Git. Si descargaste un ZIP, <code>chmod</code> restaura los permisos necesarios en la copia.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">bash
+</code></pre></div>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cd fundamentos/01-shebang
+episodio=&quot;$PWD&quot;
+taller=$(mktemp -d)
+cp sin-shebang/myscript.sh echo.sh tiempo.sh mac.sh portable.sh &quot;$taller/&quot;
+cd &quot;$taller&quot;
+chmod +x ./*.sh
+cat myscript.sh
+./myscript.sh
+</code></pre></div>
+<p>Desde Bash deberías ver <code>I'm running!!</code>. El archivo contiene esta prueba.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">if [[ 5 -lt 6 ]]; then
+  echo &quot;I'm running!!&quot;
+fi
+</code></pre></div></section><section id="guia-2" data-title="¿Qué comparten los comandos de una pestaña?"><h2><button class="stamp" data-at="126" type="button">02:06</button>¿Qué comparten los comandos de una pestaña?</h2><p>Ejecuta <code>tty</code> en dos pestañas. En una terminal interactiva normal verás un dispositivo distinto en cada una. Vuelve a la primera pestaña y ejecuta estas tres líneas por separado.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $$
+bash -c 'echo $PPID'
+sh -c 'echo $PPID'
+</code></pre></div>
+<p>El primer número es el PID del shell actual. Los otros dos procesos imprimen el PID de su padre. En esta prueba coinciden los tres. El valor de <code>$SHELL</code> puede seguir apuntando al shell de inicio aunque abras otro. Prueba <code>echo "$0"</code> antes y después de entrar en <code>/bin/bash</code>. Usa <code>exit</code> para volver al shell anterior.</p></section><section id="guia-3" data-title="El mismo comando en tu laptop y en CI"><h2><button class="stamp" data-at="249" type="button">04:09</button>El mismo comando en tu laptop y en CI</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">command -v bash
+/bin/bash --version | head -1
+</code></pre></div>
+<p>Compara los resultados en tu equipo y en el entorno donde corre el pipeline. Un ejemplo concreto son los arreglos asociativos de Bash 4 en adelante. En Bash 3.2 falla <code>declare -A</code>.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">declare -A entorno
+entorno[region]=&quot;latam&quot;
+echo &quot;${entorno[region]}&quot;
+</code></pre></div>
+<p>También importa el sistema de archivos. En la carpeta temporal, separa la búsqueda del comando de la búsqueda del archivo.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo &quot;shebang blog post medium&quot; &gt; file.txt
+cat file.txt
+cat FILE.TXT
+CAT file.txt
+</code></pre></div>
+<p>Si falla la tercera línea, revisa cómo se resuelven los nombres de archivo. Si falla la cuarta, el shell no encontró un comando llamado <code>CAT</code>. El resultado depende del equipo y del volumen.</p></section><section id="guia-4" data-title="Ejecutar un archivo y elegir un intérprete"><h2><button class="stamp" data-at="362" type="button">06:02</button>Ejecutar un archivo y elegir un intérprete</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">ls -l myscript.sh
+./myscript.sh
+bash myscript.sh
+</code></pre></div>
+<p>La primera ejecución le pide al sistema que ejecute el archivo. En nuestro ejemplo de Linux, el kernel devuelve <code>ENOEXEC</code> y Bash intenta interpretar el texto. Otros programas que lancen el mismo archivo pueden devolver el error directamente. Con <code>bash myscript.sh</code> ya elegiste Bash para leerlo.</p>
+<p>Prueba ahora con <code>echo.sh</code>, sin cambiar su contenido. En mi Mac, <code>sh</code> imprimió <code>-n hello</code> y Bash imprimió <code>hello</code>. En tu equipo las dos salidas pueden coincidir.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">/bin/sh -c './echo.sh; echo'
+/bin/bash -c './echo.sh; echo'
+printf '%s' 'hello'; echo
+printf '%s\n' 'hello'
+</code></pre></div>
+<p>El último <code>echo</code> en las dos primeras pruebas ayuda a ver dónde termina cada salida. Con <code>printf</code> puedes elegir expresamente si agregas el salto de línea.</p></section><section id="guia-5" data-title="El error que la terminal no mostró"><h2><button class="stamp" data-at="482" type="button">08:02</button>El error que la terminal no mostró</h2><p>Esta prueba requiere Linux con Bash y <code>strace</code>. Si trabajas en macOS, prepara la misma carpeta temporal en Linux o usa la opción con Docker al final.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">strace -e execve bash -c ./myscript.sh
+</code></pre></div>
+<p>Busca la línea de <code>./myscript.sh</code>, después de la que inicia Bash. Verás algo parecido a esto.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-text">execve(&quot;./myscript.sh&quot;, ...) = -1 ENOEXEC (Exec format error)
+I'm running!!
+</code></pre></div>
+<p>Ahora añade la primera línea. El bloque parte de la copia original en cada ejecución. El comando <code>sed -i</code> de este ejemplo usa la sintaxis de GNU sed en Linux.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cp &quot;$episodio/sin-shebang/myscript.sh&quot; ./myscript.sh
+chmod +x myscript.sh
+cat myscript.sh
+sed -i '1i#!/bin/bash' myscript.sh
+cat myscript.sh
+cmp myscript.sh &quot;$episodio/con-shebang/myscript.sh&quot;
+strace -e execve bash -c ./myscript.sh
+</code></pre></div>
+<p>Si <code>cmp</code> termina en silencio, tu versión coincide con la que guardamos. Ahora <code>execve("./myscript.sh", ...)</code> muestra <code>= 0</code>. El kernel reconoció la primera línea y cargó el intérprete. El mensaje de tu script sigue siendo el mismo.</p></section><section id="guia-6" data-title="Tres segundos que parecen cero"><h2><button class="stamp" data-at="711" type="button">11:51</button>Tres segundos que parecen cero</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">head -2 tiempo.sh
+./tiempo.sh
+/bin/bash -c 'echo &quot;$BASH_VERSION&quot;; echo &quot;$EPOCHSECONDS&quot;; echo &quot;$EPOCHREALTIME&quot;'
+</code></pre></div>
+<p>En el Bash 3.2 de mi Mac las dos variables de tiempo estaban vacías. Para inspeccionar la operación, carga el archivo en un proceso aparte y muestra sus variables al terminar.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">/bin/bash -c 'source ./tiempo.sh; declare -p start_time end_time elapsed_time'
+</code></pre></div>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-text">declare -- start_time=&quot;&quot;
+declare -- end_time=&quot;&quot;
+declare -- elapsed_time=&quot;0&quot;
+</code></pre></div>
+<p>La espera de tres segundos sí ocurrió. La expansión de <code>$EPOCHSECONDS</code> dio una cadena vacía en las dos asignaciones. La resta aritmética trató las dos variables vacías como cero. Con Bash 5 normalmente verás tres segundos.</p></section><section id="guia-7" data-title="¿Qué Bash encuentra env?"><h2><button class="stamp" data-at="753" type="button">12:33</button>¿Qué Bash encuentra env?</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">which -a bash
+head -1 mac.sh
+head -1 portable.sh
+command -v bash
+./portable.sh
+</code></pre></div>
+<p>Si tienes Bash instalado en <code>/opt/homebrew/bin/bash</code>, prueba estos comandos en macOS. El cambio de <code>PATH</code> solo afecta a la última ejecución.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">/opt/homebrew/bin/bash --version | head -1
+./mac.sh
+PATH=&quot;/opt/homebrew/bin:$PATH&quot; ./portable.sh
+</code></pre></div>
+<p><code>#!/usr/bin/env bash</code> elige el primer ejecutable llamado <code>bash</code> de los directorios de <code>PATH</code>. Puede seguir siendo una versión vieja. Si tu script requiere Bash 5, comprueba la versión en el entorno donde se va a ejecutar. En <a href="#comandos">la lista de comandos</a> puedes ver la edición con <code>vi</code> del video y cómo volver al directorio del episodio.</p></section><section id="guia-8" data-title="Comprobar los ejemplos"><h2>Comprobar los ejemplos</h2><p>Desde la raíz del repositorio, ejecuta <code>bash comprobar.sh</code>. En Linux con <code>strace</code> también se comprueban las dos respuestas de <code>execve</code>. Con Docker puedes correr las pruebas de Linux desde macOS. La primera ejecución descarga una imagen de Debian e instala <code>strace</code> dentro del contenedor temporal. El repositorio queda montado en modo de solo lectura.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">docker run --rm -v &quot;$PWD:/repo:ro&quot; -w /repo debian:bookworm-slim \
+  bash -c 'apt-get update -qq &amp;&amp; apt-get install -y -qq strace &amp;&amp; bash comprobar.sh'
+</code></pre></div></section></article>
+<article id="comandos" hidden><p>Usa la <a href="#guia-1">copia temporal de la guía</a>. Ejecuta las líneas una a una en el sistema indicado. Los errores de <code>CAT</code> y <code>ECHO</code> en Linux son parte de la prueba.</p><section id="cmd-1" data-title="La primera ejecución en Bash"><h2><button class="stamp" data-at="36" type="button">00:36</button>La primera ejecución en Bash</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cat myscript.sh
+./myscript.sh
+</code></pre></div></section><section id="cmd-2" data-title="Una TTY por pestaña"><h2><button class="stamp" data-at="178" type="button">02:58</button>Una TTY por pestaña</h2><p>Ejecuta la primera línea en una pestaña y la segunda en otra.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">tty
+tty
+</code></pre></div></section><section id="cmd-3" data-title="Shell de inicio y shell actual"><h2><button class="stamp" data-at="223" type="button">03:43</button>Shell de inicio y shell actual</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $SHELL
+echo $0
+</code></pre></div></section><section id="cmd-4" data-title="El mismo padre para dos procesos"><h2><button class="stamp" data-at="232" type="button">03:52</button>El mismo padre para dos procesos</h2><p>Ejecuta las tres líneas desde el mismo shell interactivo.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $$
+bash -c 'echo $PPID'
+sh -c 'echo $PPID'
+</code></pre></div></section><section id="cmd-5" data-title="Bash en macOS"><h2><button class="stamp" data-at="256" type="button">04:16</button>Bash en macOS</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">command -v bash
+/bin/bash --version | head -2
+</code></pre></div></section><section id="cmd-6" data-title="Bash en Linux"><h2><button class="stamp" data-at="266" type="button">04:26</button>Bash en Linux</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cat /etc/os-release | head -1
+/bin/bash --version | head -1
+</code></pre></div></section><section id="cmd-7" data-title="Arreglos asociativos en Bash 4 o posterior"><h2><button class="stamp" data-at="273" type="button">04:33</button>Arreglos asociativos en Bash 4 o posterior</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">declare -A entorno
+entorno[region]=&quot;latam&quot;
+echo &quot;${entorno[region]}&quot;
+</code></pre></div></section><section id="cmd-8" data-title="Mayúsculas en macOS"><h2><button class="stamp" data-at="311" type="button">05:11</button>Mayúsculas en macOS</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo &quot;shebang blog post medium&quot; &gt; file.txt
+CAT FILE.TXT
+ECHO $SHELL
+</code></pre></div></section><section id="cmd-9" data-title="Mayúsculas en Linux"><h2><button class="stamp" data-at="320" type="button">05:20</button>Mayúsculas en Linux</h2><p>En pantalla usamos un contenedor desechable. El primer comando sobrescribe <code>/tmp/file.txt</code> si existe. En tu equipo utiliza la variante con rutas relativas de la guía.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo &quot;shebang blog post medium&quot; &gt; /tmp/file.txt
+CAT /tmp/FILE.TXT
+ECHO $SHELL
+</code></pre></div></section><section id="cmd-10" data-title="Entrar en Bash y regresar"><h2><button class="stamp" data-at="340" type="button">05:40</button>Entrar en Bash y regresar</h2><p>El <code>exit</code> es para salir del Bash que acabas de abrir.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $SHELL
+/bin/bash
+echo $0
+exit
+echo $0
+</code></pre></div></section><section id="cmd-11" data-title="Versión, permisos y ejecución en Bash"><h2><button class="stamp" data-at="387" type="button">06:27</button>Versión, permisos y ejecución en Bash</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">bash --version | head -1
+ls -l myscript.sh
+./myscript.sh
+</code></pre></div></section><section id="cmd-12" data-title="Comparar echo en sh y Bash"><h2><button class="stamp" data-at="401" type="button">06:41</button>Comparar echo en sh y Bash</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">/bin/sh -c 'echo -n &quot;hello&quot;'; echo
+/bin/bash -c 'echo -n &quot;hello&quot;'; echo
+</code></pre></div></section><section id="cmd-13" data-title="Elegir el salto de línea"><h2><button class="stamp" data-at="418" type="button">06:58</button>Elegir el salto de línea</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">printf '%s' 'hello'; echo
+printf '%s\n' 'hello'
+</code></pre></div></section><section id="cmd-14" data-title="El mismo archivo desde dos shells"><h2><button class="stamp" data-at="426" type="button">07:06</button>El mismo archivo desde dos shells</h2><p>Al terminar, escribe <code>exit</code> una vez para volver al shell inicial.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cat echo.sh
+/bin/sh
+./echo.sh; echo
+exit
+/bin/bash
+./echo.sh; echo
+</code></pre></div></section><section id="cmd-15" data-title="Seguir una ejecución en Linux"><h2><button class="stamp" data-at="508" type="button">08:28</button>Seguir una ejecución en Linux</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">strace -e execve bash -c ./myscript.sh
+</code></pre></div></section><section id="cmd-16" data-title="El comando que se explica por partes"><h2><button class="stamp" data-at="517" type="button">08:37</button>El comando que se explica por partes</h2><p>Variante opcional de las diapositivas. La prueba anterior es suficiente para reproducir el resultado. Esta variante requiere permisos de administrador, sigue el shell actual y sus hijos y puede registrar argumentos sensibles. Úsala solo en un shell propio de laboratorio sin datos privados. <code>2&gt;&amp;1</code> une standard error con standard output. <code>&amp;</code> deja el trabajo en segundo plano. Al terminar, identifica el trabajo con <code>jobs</code>, tráelo al frente con <code>fg</code> si es el único y detén la traza con Ctrl+C.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">sudo strace -Tfp $$ 2&gt;&amp;1 | grep -E 'execve' &amp;
+</code></pre></div></section><section id="cmd-17" data-title="Añadir el shebang en Linux"><h2><button class="stamp" data-at="598" type="button">09:58</button>Añadir el shebang en Linux</h2><p>GNU sed modifica la copia de <code>myscript.sh</code>. Empieza con el archivo sin shebang y ejecuta el bloque una vez.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cat myscript.sh
+sed -i '1i#!/bin/bash' myscript.sh
+cat myscript.sh
+strace -e execve bash -c ./myscript.sh
+</code></pre></div></section><section id="cmd-18" data-title="Dos versiones en macOS"><h2><button class="stamp" data-at="662" type="button">11:02</button>Dos versiones en macOS</h2><p>La segunda ruta corresponde a la instalación de Homebrew de la demostración.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">/bin/bash --version | head -1
+/opt/homebrew/bin/bash --version | head -1
+</code></pre></div></section><section id="cmd-19" data-title="Tiempo Unix en Bash 5"><h2><button class="stamp" data-at="687" type="button">11:27</button>Tiempo Unix en Bash 5</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $EPOCHSECONDS
+echo $EPOCHREALTIME
+</code></pre></div></section><section id="cmd-20" data-title="Las mismas variables en Bash 3.2"><h2><button class="stamp" data-at="697" type="button">11:37</button>Las mismas variables en Bash 3.2</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $BASH_VERSION
+echo &quot;$EPOCHSECONDS&quot;
+echo &quot;$EPOCHREALTIME&quot;
+</code></pre></div></section><section id="cmd-21" data-title="Comparar con Bash 5"><h2><button class="stamp" data-at="705" type="button">11:45</button>Comparar con Bash 5</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo $BASH_VERSION
+echo &quot;$EPOCHSECONDS&quot;
+echo &quot;$EPOCHREALTIME&quot;
+</code></pre></div></section><section id="cmd-22" data-title="La espera en Linux"><h2><button class="stamp" data-at="724" type="button">12:04</button>La espera en Linux</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">./tiempo.sh
+</code></pre></div></section><section id="cmd-23" data-title="La espera en macOS"><h2><button class="stamp" data-at="729" type="button">12:09</button>La espera en macOS</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">head -2 tiempo.sh
+./tiempo.sh
+</code></pre></div></section><section id="cmd-24" data-title="Localizar Bash en macOS"><h2><button class="stamp" data-at="764" type="button">12:44</button>Localizar Bash en macOS</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">which -a bash
+/opt/homebrew/bin/bash --version | head -1
+</code></pre></div></section><section id="cmd-25" data-title="Elegir una ruta fija"><h2><button class="stamp" data-at="774" type="button">12:54</button>Elegir una ruta fija</h2><p>Requiere <code>/opt/homebrew/bin/bash</code>. Se vuelve a crear <code>mac.sh</code> en la copia temporal.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">sed '1s|/bin/bash|/opt/homebrew/bin/bash|' tiempo.sh &gt; mac.sh
+chmod +x mac.sh; head -1 mac.sh
+./mac.sh
+</code></pre></div></section><section id="cmd-26" data-title="Configurar zsh en macOS"><h2><button class="stamp" data-at="816" type="button">13:36</button>Configurar zsh en macOS</h2><p>Paso opcional. Puedes probarlo sin editar tu perfil con <code>PATH="/opt/homebrew/bin:$PATH" ./portable.sh</code>. Si quieres conservar el cambio, comprueba antes que esa ruta existe y guarda una copia de tu perfil. En <code>vi</code>, usa <code>i</code> para insertar la línea de <a download="zshrc.example" href="data:text/plain;base64,ZXhwb3J0IFBBVEg9Ii9vcHQvaG9tZWJyZXcvYmluOiRQQVRIIgo=">zshrc.example</a> en un renglón propio. Pulsa Esc, escribe <code>:wq</code> y pulsa Enter. Ejecuta <code>source</code> solo si confías en el contenido de ese archivo.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">vi ~/.zshrc
+</code></pre></div>
+<p>Dentro de <code>vi</code> agrega esta línea una sola vez.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">export PATH=&quot;/opt/homebrew/bin:$PATH&quot;
+</code></pre></div>
+<p>De vuelta en zsh, ejecuta lo siguiente.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">source ~/.zshrc
+command -v bash
+</code></pre></div></section><section id="cmd-27" data-title="Crear la variante con env"><h2><button class="stamp" data-at="827" type="button">13:47</button>Crear la variante con env</h2><p>Se vuelve a crear <code>portable.sh</code> en la copia temporal.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">head -1 tiempo.sh
+sed '1s|/bin/bash|/usr/bin/env bash|' tiempo.sh &gt; portable.sh
+chmod +x portable.sh; head -1 portable.sh
+</code></pre></div></section><section id="cmd-28" data-title="Ejecutar en los dos equipos"><h2><button class="stamp" data-at="833" type="button">13:53</button>Ejecutar en los dos equipos</h2><p>Repite este bloque una vez en macOS y otra en Linux.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">command -v bash
+./portable.sh
+</code></pre></div>
+<p>Si sigues en el shell donde preparaste el taller, vuelve a la carpeta del episodio con <code>cd "$episodio"</code>. Los archivos originales siguen intactos.</p></section></article>
+<article id="transcripcion" hidden><section id="texto-1" data-title="Un script que funciona sin shebang"><h2><button class="stamp" data-at="0" type="button">00:00</button>Un script que funciona sin shebang</h2><p class="cue"><button class="stamp" data-at="0" type="button">00:00</button><span>El shebang es uno de esos primeros temas que ves en prácticamente cualquier</span></p><p class="cue"><button class="stamp" data-at="4" type="button">00:04</button><span>curso o libro de scripting en Linux. Pero tengo que confesar algo.</span></p><p class="cue"><button class="stamp" data-at="8" type="button">00:08</button><span>Al principio de mi camino de aprendizaje, este tema siempre me dejó algo</span></p><p class="cue"><button class="stamp" data-at="12" type="button">00:12</button><span>insatisfecho y hasta confundido.</span></p><p class="cue"><button class="stamp" data-at="14" type="button">00:14</button><span>Sentía que solo estaba memorizando una definición en lugar de</span></p><p class="cue"><button class="stamp" data-at="18" type="button">00:18</button><span>entender cómo funcionaba a profundidad.</span></p><p class="cue"><button class="stamp" data-at="21" type="button">00:21</button><span>Seguro has visto la típica frase sacada de Google.</span></p><p class="cue"><button class="stamp" data-at="24" type="button">00:24</button><span>La línea shebang le dice al sistema operativo qué intérprete usar</span></p><p class="cue"><button class="stamp" data-at="28" type="button">00:28</button><span>para analizar el resto de un archivo o script.</span></p><p class="cue"><button class="stamp" data-at="31" type="button">00:31</button><span>La mayoría de los tutoriales se quedan en la superficie y no se meten</span></p><p class="cue"><button class="stamp" data-at="35" type="button">00:35</button><span>en la mecánica real. Por ejemplo, mira lo que pasa aquí en mi terminal.</span></p><p class="cue"><button class="stamp" data-at="39" type="button">00:39</button><span>El script se ejecuta sin problemas, incluso sin tener un shebang.</span></p><p class="cue"><button class="stamp" data-at="43" type="button">00:43</button><span>Explicar por qué pasa esto, cómo funciona y qué ocurre exactamente</span></p><p class="cue"><button class="stamp" data-at="47" type="button">00:47</button><span>detrás de cámaras a nivel del sistema operativo es el objetivo de este video.</span></p><p class="cue"><button class="stamp" data-at="52" type="button">00:52</button><span>Hoy vamos a responder cuatro preguntas clave que yo mismo tenía cuando</span></p><p class="cue"><button class="stamp" data-at="56" type="button">00:56</button><span>empecé como ingeniero de software escribiendo scripts en sistemas tipo</span></p><p class="cue"><button class="stamp" data-at="60" type="button">01:00</button><span>Linux. ¿Por qué se llama shebang?</span></p><p class="cue"><button class="stamp" data-at="63" type="button">01:03</button><span>¿Por qué un script puede ejecutarse sin tener un shebang?</span></p><p class="cue"><button class="stamp" data-at="68" type="button">01:08</button><span>¿Realmente importa si lo agrego o no?</span></p><p class="cue"><button class="stamp" data-at="70" type="button">01:10</button><span>¿Cuál es el propósito del tipo de shebang /usr/bin/env bash</span></p><p class="cue"><button class="stamp" data-at="74" type="button">01:14</button><span>que encuentras en algunos scripts y por qué recomiendo usarlo?</span></p></section><section id="texto-2" data-title="Shell, Bash y terminal"><h2><button class="stamp" data-at="78" type="button">01:18</button>Shell, Bash y terminal</h2><p class="cue"><button class="stamp" data-at="78" type="button">01:18</button><span>Antes de entrar de lleno, repasemos un glosario rápido para asegurarnos de estar</span></p><p class="cue"><button class="stamp" data-at="82" type="button">01:22</button><span>en el mismo canal. Shell es el término general para el programa</span></p><p class="cue"><button class="stamp" data-at="86" type="button">01:26</button><span>encargado de interpretar comandos.</span></p><p class="cue"><button class="stamp" data-at="88" type="button">01:28</button><span>De hecho, puedes usar múltiples shells dentro de una misma terminal.</span></p><p class="cue"><button class="stamp" data-at="92" type="button">01:32</button><span>Bash, probablemente el shell más popular del mundo,</span></p><p class="cue"><button class="stamp" data-at="95" type="button">01:35</button><span>a menos que allá afuera haya algún ejército secreto de expertos en el CMD</span></p><p class="cue"><button class="stamp" data-at="99" type="button">01:39</button><span>de Windows o algo. Técnicamente lo que llamamos Bash Scripting debería</span></p><p class="cue"><button class="stamp" data-at="103" type="button">01:43</button><span>llamarse Shell Scripting usando Bash, aunque ambas formas se entienden perfecto.</span></p><p class="cue"><button class="stamp" data-at="108" type="button">01:48</button><span>Terminal. Es el programa con interfaz gráfica que te da la ventana para</span></p><p class="cue"><button class="stamp" data-at="112" type="button">01:52</button><span>interactuar con el shell.</span></p><p class="cue"><button class="stamp" data-at="114" type="button">01:54</button><span>Me gusta pensar en la terminal similar a si fuese un navegador web.</span></p><p class="cue"><button class="stamp" data-at="118" type="button">01:58</button><span>Es un programa que sirve para renderizar flujos de bytes de standard output</span></p><p class="cue"><button class="stamp" data-at="122" type="button">02:02</button><span>y standard error e interpretar secuencias de escape ANSI.</span></p></section><section id="texto-3" data-title="TTY y pseudoterminales"><h2><button class="stamp" data-at="126" type="button">02:06</button>TTY y pseudoterminales</h2><p class="cue"><button class="stamp" data-at="126" type="button">02:06</button><span>TTY. Viene de teletypewriter o teletipo.</span></p><p class="cue"><button class="stamp" data-at="129" type="button">02:09</button><span>Cada pestaña que abres en tu terminal favorita tiene un número de TTY asociado.</span></p><p class="cue"><button class="stamp" data-at="133" type="button">02:13</button><span>¿Pero qué es un TTY a profundidad?</span></p><p class="cue"><button class="stamp" data-at="136" type="button">02:16</button><span>Para entender por qué existen los TTY en sistemas tipo Unix</span></p><p class="cue"><button class="stamp" data-at="140" type="button">02:20</button><span>modernos donde hoy abrimos pestañas con un atajo del teclado tipo Control-T</span></p><p class="cue"><button class="stamp" data-at="144" type="button">02:24</button><span>o Command-T, imagina cómo era esto en los años 70.</span></p><p class="cue"><button class="stamp" data-at="148" type="button">02:28</button><span>Antes, cuando un operador de Unix quería interactuar con un servidor mediante</span></p><p class="cue"><button class="stamp" data-at="153" type="button">02:33</button><span>un teclado, tenía que hacerlo a través de un Teletype Writer.</span></p><p class="cue"><button class="stamp" data-at="157" type="button">02:37</button><span>Básicamente, una máquina de escribir con pantalla conectada por cable directo</span></p><p class="cue"><button class="stamp" data-at="161" type="button">02:41</button><span>al servidor. Esa conexión física obligó a programar los TTY</span></p><p class="cue"><button class="stamp" data-at="165" type="button">02:45</button><span>dentro de las capacidades de dispositivos de Unix,</span></p><p class="cue"><button class="stamp" data-at="168" type="button">02:48</button><span>y esa arquitectura sigue viva hoy en día, aunque emulemos</span></p><p class="cue"><button class="stamp" data-at="173" type="button">02:53</button><span>decenas de pestañas por software sin ya conectar hardware adicional.</span></p><p class="cue"><button class="stamp" data-at="177" type="button">02:57</button><span>Como mencioné hace un momento, el TTY funciona como un identificador</span></p><p class="cue"><button class="stamp" data-at="182" type="button">03:02</button><span>para cada pestaña abierta en tu terminal.</span></p><p class="cue"><button class="stamp" data-at="184" type="button">03:04</button><span>Puedes ver cuál le corresponde a tu sesión actual simplemente escribiendo</span></p><p class="cue"><button class="stamp" data-at="189" type="button">03:09</button><span>TTY y presionando Enter.</span></p><p class="cue"><button class="stamp" data-at="191" type="button">03:11</button><span>El formato del nombre cambia según la distribución y versión de</span></p><p class="cue"><button class="stamp" data-at="195" type="button">03:15</button><span>tu sistema operativo, pero el concepto es importantísimo porque</span></p><p class="cue"><button class="stamp" data-at="199" type="button">03:19</button><span>muchos comandos que ejecutas quedan directamente asociados a ese TTY.</span></p></section><section id="texto-4" data-title="Dos pestañas y dos dispositivos"><h2><button class="stamp" data-at="204" type="button">03:24</button>Dos pestañas y dos dispositivos</h2><p class="cue"><button class="stamp" data-at="204" type="button">03:24</button><span>Aquí, por ejemplo, tengo dos pestañas lado a lado en mi Mac.</span></p><p class="cue"><button class="stamp" data-at="208" type="button">03:28</button><span>La del lado izquierdo está asociada a ttys000 y la de la</span></p><p class="cue"><button class="stamp" data-at="214" type="button">03:34</button><span>derecha a ttys001. Cuando abres una pestaña nueva,</span></p><p class="cue"><button class="stamp" data-at="219" type="button">03:39</button><span>tu terminal levanta un shell predeterminado para interpretar lo que</span></p><p class="cue"><button class="stamp" data-at="222" type="button">03:42</button><span>escribes. Si imprimo la variable de entorno SHELL usando echo,</span></p><p class="cue"><button class="stamp" data-at="226" type="button">03:46</button><span>signo de dinero, shell, en mi máquina, vemos que mi shell por defecto es Zsh.</span></p><p class="cue"><button class="stamp" data-at="231" type="button">03:51</button><span>El shell que corre por defecto en tu sesión será el parent shell,</span></p><p class="cue"><button class="stamp" data-at="236" type="button">03:56</button><span>o shell padre, de los demás comandos que invoques desde esa pestaña.</span></p><p class="cue"><button class="stamp" data-at="241" type="button">04:01</button><span>Además de Bash, hoy son muy comunes otras opciones como Zsh,</span></p><p class="cue"><button class="stamp" data-at="245" type="button">04:05</button><span>que ya viene por defecto en las Mac actuales o PowerShell de Microsoft.</span></p></section><section id="texto-5" data-title="Bash en macOS y en Linux"><h2><button class="stamp" data-at="249" type="button">04:09</button>Bash en macOS y en Linux</h2><p class="cue"><button class="stamp" data-at="249" type="button">04:09</button><span>Y, aprovechando que soy usuario de Mac, quiero resaltar un detalle crítico</span></p><p class="cue"><button class="stamp" data-at="254" type="button">04:14</button><span>para seguir los ejemplos de este video.</span></p><p class="cue"><button class="stamp" data-at="256" type="button">04:16</button><span>Apple incluye de fábrica una versión muy antigua de Bash en macOS.</span></p><p class="cue"><button class="stamp" data-at="260" type="button">04:20</button><span>Mira esto. Mientras macOS trae Bash 3.2 del año 2007,</span></p><p class="cue"><button class="stamp" data-at="266" type="button">04:26</button><span>las versiones actuales de Bash van por las ramas 5.2 y 5.3.</span></p><p class="cue"><button class="stamp" data-at="270" type="button">04:30</button><span>De Bash 4.0 en adelante se agregaron muchísimas mejoras,</span></p><p class="cue"><button class="stamp" data-at="275" type="button">04:35</button><span>como arreglos asociativos, estructuras de datos de key value pair</span></p><p class="cue"><button class="stamp" data-at="279" type="button">04:39</button><span>tipo mapas y nuevas variables de entorno que veremos en unos minutos.</span></p><p class="cue"><button class="stamp" data-at="283" type="button">04:43</button><span>Incluso, si no usas Mac, tener esto presente te va a ahorrar dolores</span></p><p class="cue"><button class="stamp" data-at="288" type="button">04:48</button><span>de cabeza en DevOps. Es súper común que alguien escriba un script en su laptop,</span></p><p class="cue"><button class="stamp" data-at="292" type="button">04:52</button><span>lo suba a un pipeline de CI/CD como GitHub Actions,</span></p><p class="cue"><button class="stamp" data-at="296" type="button">04:56</button><span>Jenkins o GitLab CI y se lleve la sorpresa de que falla con errores</span></p><p class="cue"><button class="stamp" data-at="300" type="button">05:00</button><span>que jamás aparecieron en su terminal local.</span></p><p class="cue"><button class="stamp" data-at="302" type="button">05:02</button><span>Casi siempre esto se debe a diferencias de tipo y versión de shell entre tu</span></p><p class="cue"><button class="stamp" data-at="306" type="button">05:06</button><span>equipo y el servidor o contenedor que ejecute el pipeline.</span></p></section><section id="texto-6" data-title="Mayúsculas y minúsculas"><h2><button class="stamp" data-at="310" type="button">05:10</button>Mayúsculas y minúsculas</h2><p class="cue"><button class="stamp" data-at="310" type="button">05:10</button><span>Mira un ejemplo rápido de las comodidades modernas que tiene Zsh,</span></p><p class="cue"><button class="stamp" data-at="314" type="button">05:14</button><span>como autocorrección o coincidencia implícita de mayúsculas y minúsculas.</span></p><p class="cue"><button class="stamp" data-at="319" type="button">05:19</button><span>Si intentas correr ese echo en mayúsculas dentro de un shell clásico,</span></p><p class="cue"><button class="stamp" data-at="324" type="button">05:24</button><span>te va a tirar un error inmediato diciendo que el comando no existe.</span></p><p class="cue"><button class="stamp" data-at="328" type="button">05:28</button><span>ECHO: command not found. Así que, primera gran lección del video.</span></p><p class="cue"><button class="stamp" data-at="333" type="button">05:33</button><span>Revisar para qué tipo y versión de shell fue escrito un script es</span></p><p class="cue"><button class="stamp" data-at="337" type="button">05:37</button><span>parte fundamental de nuestro trabajo.</span></p><p class="cue"><button class="stamp" data-at="339" type="button">05:39</button><span>Ahora, en este video no me voy a detener a explicar cómo cambiar tu shell</span></p><p class="cue"><button class="stamp" data-at="343" type="button">05:43</button><span>predeterminado porque existen varias formas de hacerlo.</span></p><p class="cue"><button class="stamp" data-at="346" type="button">05:46</button><span>y no quiero desviarme del tema principal. Ahora sí, ¿por qué se llama shebang?</span></p></section><section id="texto-7" data-title="De hash y bang a shebang"><h2><button class="stamp" data-at="349" type="button">05:49</button>De hash y bang a shebang</h2><p class="cue"><button class="stamp" data-at="351" type="button">05:51</button><span>El origen del nombre shebang viene de contraer el nombre en inglés de sus</span></p><p class="cue"><button class="stamp" data-at="355" type="button">05:55</button><span>dos caracteres, hash y bang. Al juntarlos fonéticamente hashbang,</span></p><p class="cue"><button class="stamp" data-at="360" type="button">06:00</button><span>terminó convirtiéndose en shebang.</span></p></section><section id="texto-8" data-title="¿Por qué funciona sin shebang?"><h2><button class="stamp" data-at="362" type="button">06:02</button>¿Por qué funciona sin shebang?</h2><p class="cue"><button class="stamp" data-at="362" type="button">06:02</button><span>Ahora, contestando una de las preguntas iniciales,</span></p><p class="cue"><button class="stamp" data-at="365" type="button">06:05</button><span>¿por qué un script puede ejecutarse sin un shebang?</span></p><p class="cue"><button class="stamp" data-at="368" type="button">06:08</button><span>La respuesta es sencilla, ahora que ya entendemos qué es el parent shell.</span></p><p class="cue"><button class="stamp" data-at="373" type="button">06:13</button><span>Cuando un script ejecutable no tiene un shebang en su primera línea,</span></p><p class="cue"><button class="stamp" data-at="377" type="button">06:17</button><span>el sistema recurre como respaldo al parent shell activo en</span></p><p class="cue"><button class="stamp" data-at="382" type="button">06:22</button><span>el tab de la terminal que estás usando en ese momento para que lo interprete.</span></p><p class="cue"><button class="stamp" data-at="386" type="button">06:26</button><span>Eso significa que, en la demostración del inicio del video,</span></p><p class="cue"><button class="stamp" data-at="390" type="button">06:30</button><span>mi archivo myscript.sh sin shebang estaba siendo interpretado</span></p><p class="cue"><button class="stamp" data-at="395" type="button">06:35</button><span>directamente por bash 5.2, que era el shell activo en esa sesión.</span></p><p class="cue"><button class="stamp" data-at="400" type="button">06:40</button><span>Para demostrar por qué depender de esto es peligroso,</span></p><p class="cue"><button class="stamp" data-at="404" type="button">06:44</button><span>veamos una diferencia clásica de portabilidad entre /bin/sh y</span></p><p class="cue"><button class="stamp" data-at="408" type="button">06:48</button><span>/bin/bash en macOS usando echo -n.</span></p><p class="cue"><button class="stamp" data-at="411" type="button">06:51</button><span>Según el manual man echo, la bandera -n evita imprimir el salto de línea al final,</span></p><p class="cue"><button class="stamp" data-at="418" type="button">06:58</button><span>aunque la propia documentación recomienda usar printf para máxima</span></p><p class="cue"><button class="stamp" data-at="422" type="button">07:02</button><span>portabilidad porque cada implementación se puede comportar distinto.</span></p></section><section id="texto-9" data-title="Dos resultados con echo -n"><h2><button class="stamp" data-at="426" type="button">07:06</button>Dos resultados con echo -n</h2><p class="cue"><button class="stamp" data-at="426" type="button">07:06</button><span>Mira lo que ocurre. Como ves en pantalla, si ejecuto exactamente</span></p><p class="cue"><button class="stamp" data-at="430" type="button">07:10</button><span>el mismo script sin shebang, pero cambiando mi shell actual,</span></p><p class="cue"><button class="stamp" data-at="434" type="button">07:14</button><span>obtengo resultados distintos e inconsistentes.</span></p><p class="cue"><button class="stamp" data-at="437" type="button">07:17</button><span>Entonces, si el parent shell puede interpretar mis scripts,</span></p><p class="cue"><button class="stamp" data-at="441" type="button">07:21</button><span>¿para qué poner el shebang? En una sola palabra, portabilidad.</span></p><p class="cue"><button class="stamp" data-at="446" type="button">07:26</button><span>No tienes control sobre qué shell predeterminado van a tener</span></p><p class="cue"><button class="stamp" data-at="450" type="button">07:30</button><span>configurados los servidores o contenedores donde se va a correr tu código.</span></p><p class="cue"><button class="stamp" data-at="454" type="button">07:34</button><span>Y esa razón por sí sola ya basta para hacerlo,</span></p><p class="cue"><button class="stamp" data-at="458" type="button">07:38</button><span>pero hay algo todavía más interesante pasando a bajo nivel.</span></p></section><section id="texto-10" data-title="¿Importa indicar el intérprete?"><h2><button class="stamp" data-at="462" type="button">07:42</button>¿Importa indicar el intérprete?</h2><p class="cue"><button class="stamp" data-at="462" type="button">07:42</button><span>Entonces, vamos a contestar la pregunta, ¿realmente importa ponerlo?</span></p><p class="cue"><button class="stamp" data-at="466" type="button">07:46</button><span>Bueno, la respuesta corta es que sí, sí importa.</span></p><p class="cue"><button class="stamp" data-at="469" type="button">07:49</button><span>Y no solo para garantizar que tu script corre utilizando el</span></p><p class="cue"><button class="stamp" data-at="473" type="button">07:53</button><span>intérprete correcto para el que fue escrito, sino porque en el fondo el</span></p><p class="cue"><button class="stamp" data-at="477" type="button">07:57</button><span>sistema operativo sí se queja lanzando un error oculto de sistema</span></p><p class="cue"><button class="stamp" data-at="480" type="button">08:00</button><span>cuando omites el shebang. Para verlo con nuestros propios ojos,</span></p></section><section id="texto-11" data-title="strace y el error ENOEXEC"><h2><button class="stamp" data-at="482" type="button">08:02</button>strace y el error ENOEXEC</h2><p class="cue"><button class="stamp" data-at="484" type="button">08:04</button><span>vamos a usar strace. Si nunca lo has usado, strace es una herramienta</span></p><p class="cue"><button class="stamp" data-at="489" type="button">08:09</button><span>de diagnóstico en Linux que intercepta y registra en tiempo real</span></p><p class="cue"><button class="stamp" data-at="493" type="button">08:13</button><span>todas las llamadas al sistema o system calls, es decir,</span></p><p class="cue"><button class="stamp" data-at="497" type="button">08:17</button><span>la conversación directa entre un proceso en el espacio de usuario</span></p><p class="cue"><button class="stamp" data-at="501" type="button">08:21</button><span>y el kernel del sistema operativo, además de las señales y códigos</span></p><p class="cue"><button class="stamp" data-at="506" type="button">08:26</button><span>de error que el kernel le responde. Mira lo que aparece al ejecutar el script.</span></p><p class="cue"><button class="stamp" data-at="511" type="button">08:31</button><span>strace captura un error del sistema operativo, -1, ENOEXEC, exec format error.</span></p></section><section id="texto-12" data-title="El comando paso a paso"><h2><button class="stamp" data-at="517" type="button">08:37</button>El comando paso a paso</h2><p class="cue"><button class="stamp" data-at="517" type="button">08:37</button><span>Antes de seguir, desglosemos rápido qué hace exactamente este comando</span></p><p class="cue"><button class="stamp" data-at="521" type="button">08:41</button><span>de strace por si quieres probarlo tú mismo.</span></p><p class="cue"><button class="stamp" data-at="524" type="button">08:44</button><span>sudo, es para ejecutar con privilegios de superusuario.</span></p><p class="cue"><button class="stamp" data-at="528" type="button">08:48</button><span>strace, la herramienta para monitorear las llamadas del sistema y señales.</span></p><p class="cue"><button class="stamp" data-at="533" type="button">08:53</button><span>-T mayúscula. Muestra el tiempo invertido en cada llamada al sistema.</span></p><p class="cue"><button class="stamp" data-at="539" type="button">08:59</button><span>-f. Sigue también a los procesos hijos conforme se van creando.</span></p><p class="cue"><button class="stamp" data-at="544" type="button">09:04</button><span>-p le indica a strace qué ID de proceso específico rastrear.</span></p><p class="cue"><button class="stamp" data-at="549" type="button">09:09</button><span>El doble signo de dinero es la variable especial del shell que</span></p><p class="cue"><button class="stamp" data-at="553" type="button">09:13</button><span>contiene el ID del proceso, el Process ID, de tu shell actual,</span></p><p class="cue"><button class="stamp" data-at="558" type="button">09:18</button><span>en este caso tu parent shell.</span></p><p class="cue"><button class="stamp" data-at="560" type="button">09:20</button><span>Redirección 2 hacia 1 es un viejo truco de magos de la terminal</span></p><p class="cue"><button class="stamp" data-at="564" type="button">09:24</button><span>para redirigir el standard error hacia el standard output,</span></p><p class="cue"><button class="stamp" data-at="568" type="button">09:28</button><span>combinando ambos flujos para poder filtrarlos.</span></p><p class="cue"><button class="stamp" data-at="571" type="button">09:31</button><span>Pipe y luego el grep -E, execve, es un filtro.</span></p><p class="cue"><button class="stamp" data-at="576" type="button">09:36</button><span>Con esto filtramos el output con expresiones regulares extendidas buscando</span></p><p class="cue"><button class="stamp" data-at="580" type="button">09:40</button><span>únicamente la llamada al sistema execve, que es donde el kernel</span></p><p class="cue"><button class="stamp" data-at="584" type="button">09:44</button><span>intenta ejecutar el archivo.</span></p><p class="cue"><button class="stamp" data-at="586" type="button">09:46</button><span>El ampersand al final envía todo el comando a segundo plano.</span></p><p class="cue"><button class="stamp" data-at="591" type="button">09:51</button><span>De lo contrario, strace secuestraría nuestra pestaña y tendríamos que</span></p><p class="cue"><button class="stamp" data-at="595" type="button">09:55</button><span>abrir otra más para poder correr el script.</span></p></section><section id="texto-13" data-title="Agregamos #!/bin/bash"><h2><button class="stamp" data-at="597" type="button">09:57</button>Agregamos #!/bin/bash</h2><p class="cue"><button class="stamp" data-at="597" type="button">09:57</button><span>Ahora, para demostrar que la falta de shebang es el culpable,</span></p><p class="cue"><button class="stamp" data-at="601" type="button">10:01</button><span>vamos a agregar un shebang tipo /bin/bash arriba de myscript.sh</span></p><p class="cue"><button class="stamp" data-at="606" type="button">10:06</button><span>y luego lo vamos a volver a ejecutar.</span></p><p class="cue"><button class="stamp" data-at="609" type="button">10:09</button><span>El mensaje exec format error ha desaparecido por completo.</span></p><p class="cue"><button class="stamp" data-at="612" type="button">10:12</button><span>Lo que sucede es que la llamada al sistema execve busca esos dos caracteres mágicos,</span></p></section><section id="texto-14" data-title="Qué pasa cuando falta el shebang"><h2><button class="stamp" data-at="613" type="button">10:13</button>Qué pasa cuando falta el shebang</h2><p class="cue"><button class="stamp" data-at="618" type="button">10:18</button><span>el hash y el bang, al inicio del archivo.</span></p><p class="cue"><button class="stamp" data-at="621" type="button">10:21</button><span>Cuando no los encuentra, lanza el error ENOEXEC,</span></p><p class="cue"><button class="stamp" data-at="624" type="button">10:24</button><span>y es recién después de ese fallo que el parent shell entra al rescate para</span></p><p class="cue"><button class="stamp" data-at="628" type="button">10:28</button><span>intentar interpretarlo por su cuenta.</span></p><p class="cue"><button class="stamp" data-at="631" type="button">10:31</button><span>Te dejo un par de referencias excelentes de Stack Overflow y Unix</span></p><p class="cue"><button class="stamp" data-at="635" type="button">10:35</button><span>Stack Exchange en la descripción del video por si quieres clavarte aún más en la</span></p><p class="cue"><button class="stamp" data-at="639" type="button">10:39</button><span>historia de ese comportamiento de Unix.</span></p></section><section id="texto-15" data-title="¿Para qué sirve #!/usr/bin/env bash?"><h2><button class="stamp" data-at="644" type="button">10:44</button>¿Para qué sirve #!/usr/bin/env bash?</h2><p class="cue"><button class="stamp" data-at="644" type="button">10:44</button><span>¿Para qué sirve el shebang de tipo /usr/bin/env bash?</span></p><p class="cue"><button class="stamp" data-at="648" type="button">10:48</button><span>Para cerrar con broche de oro, hablemos de por qué /usr/bin/env</span></p><p class="cue"><button class="stamp" data-at="652" type="button">10:52</button><span>bash es tan relevante hoy en día, sobre todo cuando en un mismo equipo</span></p><p class="cue"><button class="stamp" data-at="656" type="button">10:56</button><span>de ingeniería pueden estar conviviendo personas usando Linux, macOS y Windows.</span></p><p class="cue"><button class="stamp" data-at="662" type="button">11:02</button><span>Volvamos al detalle de que macOS trae de fábrica Bash 3.2.57,</span></p><p class="cue"><button class="stamp" data-at="667" type="button">11:07</button><span>Además de no tener arreglos asociativos introducidos en Bash 4,</span></p><p class="cue"><button class="stamp" data-at="672" type="button">11:12</button><span>a esta versión tan vieja también le faltan variables dinámicas de tiempo que llegaron</span></p><p class="cue"><button class="stamp" data-at="675" type="button">11:15</button><span>en Bash 5, como EPOCHSECONDS e EPOCHREALTIME.</span></p><p class="cue"><button class="stamp" data-at="680" type="button">11:20</button><span>Para dar contexto, el Epoch Time es el conteo de segundos transcurridos</span></p><p class="cue"><button class="stamp" data-at="684" type="button">11:24</button><span>desde el 1 de enero de 1970.</span></p><p class="cue"><button class="stamp" data-at="687" type="button">11:27</button><span>EPOCHSECONDS te devuelve el timestamp actual en segundos enteros.</span></p><p class="cue"><button class="stamp" data-at="692" type="button">11:32</button><span>EPOCHREALTIME hace lo mismo, pero con precisión de microsegundos.</span></p><p class="cue"><button class="stamp" data-at="697" type="button">11:37</button><span>Si intentas expandir cualquiera de estas dos variables teniendo bash</span></p><p class="cue"><button class="stamp" data-at="700" type="button">11:40</button><span>3.2 como intérprete, simplemente te devuelven un valor vacío.</span></p><p class="cue"><button class="stamp" data-at="705" type="button">11:45</button><span>En cambio, en bash 5.0 o superior obtenemos el conteo de segundos</span></p><p class="cue"><button class="stamp" data-at="710" type="button">11:50</button><span>sin problema. Ahora, imagina que estás colaborando con un compañero</span></p></section><section id="texto-16" data-title="El script que devuelve cero segundos"><h2><button class="stamp" data-at="711" type="button">11:51</button>El script que devuelve cero segundos</h2><p class="cue"><button class="stamp" data-at="715" type="button">11:55</button><span>del trabajo en este script que mide cuánto tarda una tarea.</span></p><p class="cue"><button class="stamp" data-at="718" type="button">11:58</button><span>Tú trabajas en Linux y tu compañero en macOS.</span></p><p class="cue"><button class="stamp" data-at="721" type="button">12:01</button><span>Ninguno tiene presente la diferencia de versiones.</span></p><p class="cue"><button class="stamp" data-at="724" type="button">12:04</button><span>Tú escribes el script usando EPOCHSECONDS y en tu máquina corre de maravilla.</span></p><p class="cue"><button class="stamp" data-at="729" type="button">12:09</button><span>Se lo pasas a tu compañero y te reporta un bug silencioso.</span></p><p class="cue"><button class="stamp" data-at="732" type="button">12:12</button><span>Aunque el script sí espera los tres segundos, imprime que tardó cero</span></p><p class="cue"><button class="stamp" data-at="736" type="button">12:16</button><span>segundos porque EPOCHSECONDS viene vacío en la operación aritmética</span></p><p class="cue"><button class="stamp" data-at="740" type="button">12:20</button><span>y se evalúa como cero.</span></p><p class="cue"><button class="stamp" data-at="742" type="button">12:22</button><span>Ahora, los dos investigan y descubren que él tiene GNU Bash</span></p><p class="cue"><button class="stamp" data-at="747" type="button">12:27</button><span>3.2.57 mientras tú estás en 5.2.21.</span></p></section><section id="texto-17" data-title="Homebrew y la ruta del intérprete"><h2><button class="stamp" data-at="753" type="button">12:33</button>Homebrew y la ruta del intérprete</h2><p class="cue"><button class="stamp" data-at="753" type="button">12:33</button><span>En este punto tu compañero haría lo que cualquier Power User promedio,</span></p><p class="cue"><button class="stamp" data-at="757" type="button">12:37</button><span>que no es un gurú de Unix.</span></p><p class="cue"><button class="stamp" data-at="759" type="button">12:39</button><span>Actualizar Bash usando Homebrew corriendo brew install bash.</span></p><p class="cue"><button class="stamp" data-at="763" type="button">12:43</button><span>Aunque instalarlo con Homebrew es rapidísimo, el script tiene hardcodeada</span></p><p class="cue"><button class="stamp" data-at="767" type="button">12:47</button><span>la ruta /bin/bash, mientras que Homebrew instala el nuevo binario</span></p><p class="cue"><button class="stamp" data-at="772" type="button">12:52</button><span>en /opt/homebrew/bin/bash.</span></p><p class="cue"><button class="stamp" data-at="774" type="button">12:54</button><span>Claro, si tu compañero cambia la primera línea del script para apuntar directo a la</span></p><p class="cue"><button class="stamp" data-at="778" type="button">12:58</button><span>ruta de Homebrew de su computadora, va a funcionar en su Mac.</span></p><p class="cue"><button class="stamp" data-at="782" type="button">13:02</button><span>Pero hacer esto sería una de las peores prácticas posibles.</span></p><p class="cue"><button class="stamp" data-at="786" type="button">13:06</button><span>Básicamente estarías nominando tu código al premio de el script</span></p><p class="cue"><button class="stamp" data-at="790" type="button">13:10</button><span>menos portable jamás escrito, porque este no va a correr en ningún</span></p><p class="cue"><button class="stamp" data-at="794" type="button">13:14</button><span>servidor Linux y reemplazar o borrar el binario original de</span></p><p class="cue"><button class="stamp" data-at="798" type="button">13:18</button><span>/bin/bash en macOS tampoco es buena idea ni algo sencillo por las protecciones</span></p><p class="cue"><button class="stamp" data-at="802" type="button">13:22</button><span>del sistema. Aquí es donde brilla la flexibilidad de /usr/bin/env bash.</span></p></section><section id="texto-18" data-title="Cómo busca env en el PATH"><h2><button class="stamp" data-at="803" type="button">13:23</button>Cómo busca env en el PATH</h2><p class="cue"><button class="stamp" data-at="808" type="button">13:28</button><span>La utilidad env busca y ejecuta el binario apoyándose en el</span></p><p class="cue"><button class="stamp" data-at="812" type="button">13:32</button><span>entorno configurado del usuario, específicamente en la variable PATH.</span></p><p class="cue"><button class="stamp" data-at="816" type="button">13:36</button><span>Si tu compañero agrega /opt/homebrew/bin al inicio de su PATH</span></p><p class="cue"><button class="stamp" data-at="821" type="button">13:41</button><span>en su .zshrc o .bashrc o el .bash_profile y luego cambia</span></p><p class="cue"><button class="stamp" data-at="828" type="button">13:48</button><span>el shebang del script a /usr/bin/env bash, como lo hemos estado viendo,</span></p><p class="cue"><button class="stamp" data-at="833" type="button">13:53</button><span>lograremos que env tome automáticamente el bash moderno de Homebrew en su Mac,</span></p><p class="cue"><button class="stamp" data-at="839" type="button">13:59</button><span>mientras que en tu máquina con Linux y en los sistemas de producción</span></p><p class="cue"><button class="stamp" data-at="843" type="button">14:03</button><span>encontrará el bash estándar del sistema sin tocar una sola</span></p><p class="cue"><button class="stamp" data-at="847" type="button">14:07</button><span>línea de código adicional. Portable, limpio y moderno.</span></p></section><section id="texto-19" data-title="Lo que aprendí al investigar"><h2><button class="stamp" data-at="852" type="button">14:12</button>Lo que aprendí al investigar</h2><p class="cue"><button class="stamp" data-at="852" type="button">14:12</button><span>En este video quiero saltearme cualquier conclusión técnica referente al shebang y</span></p><p class="cue"><button class="stamp" data-at="856" type="button">14:16</button><span>más bien compartirte lo que me llevó a investigar este tema a fondo.</span></p><p class="cue"><button class="stamp" data-at="860" type="button">14:20</button><span>Creo que incluso los conceptos más cotidianos y aparentemente básicos tienen</span></p><p class="cue"><button class="stamp" data-at="864" type="button">14:24</button><span>muchísimo potencial cuando los examinas con lupa.</span></p><p class="cue"><button class="stamp" data-at="867" type="button">14:27</button><span>Buscar los ejemplos exactos para demostrar lo que pasa detrás de bambalinas es,</span></p><p class="cue"><button class="stamp" data-at="870" type="button">14:30</button><span>en mi opinión, uno de los mejores ejercicios que puedes hacer para conocer</span></p><p class="cue"><button class="stamp" data-at="875" type="button">14:35</button><span>de verdad tu ecosistema de trabajo. Creo firmemente que todos,</span></p><p class="cue"><button class="stamp" data-at="879" type="button">14:39</button><span>y muy en especial quienes van empezando, deberían darse el tiempo de</span></p><p class="cue"><button class="stamp" data-at="882" type="button">14:42</button><span>investigar y compartir sobre estos fundamentos.</span></p><p class="cue"><button class="stamp" data-at="885" type="button">14:45</button><span>Mucha gente solo quiere hablar de la tecnología más nueva o de moda,</span></p><p class="cue"><button class="stamp" data-at="889" type="button">14:49</button><span>y aunque el shebang no sea un tema trendy ni llamativo,</span></p><p class="cue"><button class="stamp" data-at="892" type="button">14:52</button><span>lo que descubres en el camino es lo que realmente te lleva a dominar tu oficio.</span></p><p class="cue"><button class="stamp" data-at="897" type="button">14:57</button><span>Si este video te sirvió o aprendiste algo nuevo hoy, apóyame con un like.</span></p><p class="cue"><button class="stamp" data-at="901" type="button">15:01</button><span>Suscríbete al canal para más contenido de Linux, System Design y DevOps.</span></p><p class="cue"><button class="stamp" data-at="905" type="button">15:05</button><span>Y cuéntame en los comentarios si alguna vez un script te falló en producción</span></p><p class="cue"><button class="stamp" data-at="909" type="button">15:09</button><span>o en CI/CD por culpa de la versión del shell. Nos vemos en el próximo video.</span></p></section></article>
+<article id="archivos" hidden><p>Las dos variantes de <code>myscript.sh</code> se descargan con un prefijo para distinguirlas. <a class="git" hidden>Ver el repositorio ↗</a></p><section id="archivo-1" data-title="sin-shebang/myscript.sh"><h2>sin-shebang/myscript.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">if [[ 5 -lt 6 ]]; then
+  echo &quot;I'm running!!&quot;
+fi
+</code></pre></div><a download="sin-shebang-myscript.sh" href="data:text/plain;base64,aWYgW1sgNSAtbHQgNiBdXTsgdGhlbgogIGVjaG8gIkknbSBydW5uaW5nISEiCmZpCg==">Descargar copia</a> <a hidden class="git" data-file="sin-shebang/myscript.sh">Ver en GitHub ↗</a></section><section id="archivo-2" data-title="con-shebang/myscript.sh"><h2>con-shebang/myscript.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">#!/bin/bash
+if [[ 5 -lt 6 ]]; then
+  echo &quot;I'm running!!&quot;
+fi
+</code></pre></div><a download="con-shebang-myscript.sh" href="data:text/plain;base64,IyEvYmluL2Jhc2gKaWYgW1sgNSAtbHQgNiBdXTsgdGhlbgogIGVjaG8gIkknbSBydW5uaW5nISEiCmZpCg==">Descargar copia</a> <a hidden class="git" data-file="con-shebang/myscript.sh">Ver en GitHub ↗</a></section><section id="archivo-3" data-title="echo.sh"><h2>echo.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">echo -n &quot;hello&quot;
+</code></pre></div><a download="echo.sh" href="data:text/plain;base64,ZWNobyAtbiAiaGVsbG8iCg==">Descargar copia</a> <a hidden class="git" data-file="echo.sh">Ver en GitHub ↗</a></section><section id="archivo-4" data-title="tiempo.sh"><h2>tiempo.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">#!/bin/bash
+start_time=$EPOCHSECONDS
+# Simulamos una tarea
+sleep 3
+end_time=$EPOCHSECONDS
+elapsed_time=$((end_time - start_time))
+echo &quot;La tarea tardó $elapsed_time segundos en completarse.&quot;
+</code></pre></div><a download="tiempo.sh" href="data:text/plain;base64,IyEvYmluL2Jhc2gKc3RhcnRfdGltZT0kRVBPQ0hTRUNPTkRTCiMgU2ltdWxhbW9zIHVuYSB0YXJlYQpzbGVlcCAzCmVuZF90aW1lPSRFUE9DSFNFQ09ORFMKZWxhcHNlZF90aW1lPSQoKGVuZF90aW1lIC0gc3RhcnRfdGltZSkpCmVjaG8gIkxhIHRhcmVhIHRhcmTDsyAkZWxhcHNlZF90aW1lIHNlZ3VuZG9zIGVuIGNvbXBsZXRhcnNlLiIK">Descargar copia</a> <a hidden class="git" data-file="tiempo.sh">Ver en GitHub ↗</a></section><section id="archivo-5" data-title="mac.sh"><h2>mac.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">#!/opt/homebrew/bin/bash
+start_time=$EPOCHSECONDS
+# Simulamos una tarea
+sleep 3
+end_time=$EPOCHSECONDS
+elapsed_time=$((end_time - start_time))
+echo &quot;La tarea tardó $elapsed_time segundos en completarse.&quot;
+</code></pre></div><a download="mac.sh" href="data:text/plain;base64,IyEvb3B0L2hvbWVicmV3L2Jpbi9iYXNoCnN0YXJ0X3RpbWU9JEVQT0NIU0VDT05EUwojIFNpbXVsYW1vcyB1bmEgdGFyZWEKc2xlZXAgMwplbmRfdGltZT0kRVBPQ0hTRUNPTkRTCmVsYXBzZWRfdGltZT0kKChlbmRfdGltZSAtIHN0YXJ0X3RpbWUpKQplY2hvICJMYSB0YXJlYSB0YXJkw7MgJGVsYXBzZWRfdGltZSBzZWd1bmRvcyBlbiBjb21wbGV0YXJzZS4iCg==">Descargar copia</a> <a hidden class="git" data-file="mac.sh">Ver en GitHub ↗</a></section><section id="archivo-6" data-title="portable.sh"><h2>portable.sh</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">#!/usr/bin/env bash
+start_time=$EPOCHSECONDS
+# Simulamos una tarea
+sleep 3
+end_time=$EPOCHSECONDS
+elapsed_time=$((end_time - start_time))
+echo &quot;La tarea tardó $elapsed_time segundos en completarse.&quot;
+</code></pre></div><a download="portable.sh" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgYmFzaApzdGFydF90aW1lPSRFUE9DSFNFQ09ORFMKIyBTaW11bGFtb3MgdW5hIHRhcmVhCnNsZWVwIDMKZW5kX3RpbWU9JEVQT0NIU0VDT05EUwplbGFwc2VkX3RpbWU9JCgoZW5kX3RpbWUgLSBzdGFydF90aW1lKSkKZWNobyAiTGEgdGFyZWEgdGFyZMOzICRlbGFwc2VkX3RpbWUgc2VndW5kb3MgZW4gY29tcGxldGFyc2UuIgo=">Descargar copia</a> <a hidden class="git" data-file="portable.sh">Ver en GitHub ↗</a></section><section id="archivo-7" data-title="zshrc.example"><h2>zshrc.example</h2><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">export PATH=&quot;/opt/homebrew/bin:$PATH&quot;
+</code></pre></div><a download="zshrc.example" href="data:text/plain;base64,ZXhwb3J0IFBBVEg9Ii9vcHQvaG9tZWJyZXcvYmluOiRQQVRIIgo=">Descargar copia</a> <a hidden class="git" data-file="zshrc.example">Ver en GitHub ↗</a></section></article>
+</div></div>
+</main>
+<footer><div class="wrap"><b>Aztec DevOps LATAM</b><ul></ul><a href="https://medium.com/@jcroyoaun/a-deeper-view-into-the-shebang-for-linux-scripting-4a26395df49d">Artículo original en inglés ↗</a><a href="#inicio">Volver arriba ↑</a></div></footer>
+<dialog aria-label="Episodio 01"><form method="dialog"><button>Cerrar ×</button></form><video controls playsinline preload="none" hidden><track label="Español" kind="captions" srclang="es" src=""></video><div id="embed"></div></dialog>
+<script>"use strict";
+const $ = (s) => document.querySelector(s),
+  all = (s) => Array.from(document.querySelectorAll(s));
+const cfg = document.body.dataset,
+  search = $("#search"),
+  toc = $("#toc"),
+  player = $("video"),
+  modal = $("dialog");
+const host = location.hostname,
+  guess = host.endsWith(".github.io")
+    ? host.split(".")[0] + "/" + location.pathname.split("/")[1]
+    : "";
+const github = cfg.gh || guess;
+if (/^[\w-]+\/[\w.-]+$/.test(github))
+  all(".git").forEach((a) => {
+    a.hidden = false;
+    a.href =
+      "https://github.com/" +
+      github +
+      (a.dataset.file
+        ? "/blob/main/fundamentos/01-shebang/" + a.dataset.file
+        : "");
+  });
+all(".compare button").forEach(
+  (btn, i) =>
+    (btn.onclick = () => {
+      all(".compare button").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === btn)),
+      );
+      $("#first").hidden = !i;
+      $("#exit").textContent = i ? "→ 0" : "→ −1 ENOEXEC";
+      $("#exit").style.color = i ? "var(--a)" : "";
+      $("#explain").textContent = i
+        ? "El kernel reconoce la primera línea y carga Bash."
+        : "Bash interpreta el archivo tras el error del kernel.";
+    }),
+);
+if (cfg.src) player.src = cfg.src;
+if (cfg.src || cfg.yt) $("#play").hidden = false;
+else {
+  $("#play").remove();
+  $(".buttons a").textContent = "Explorar comandos ↓";
+}
+all("[data-at]").forEach((b) => {
+  b.disabled = !(cfg.src || cfg.yt);
+  if (!b.disabled)
+    b.title = "Reproducir desde " + (b.textContent.trim() || "el comienzo");
+  b.onclick = () => {
+    modal.showModal();
+    if (cfg.src) {
+      player.hidden = false;
+      player.currentTime = +b.dataset.at;
+      player.play().catch(() => {});
+    } else {
+      const video = document.createElement("iframe");
+      video.allowFullscreen = true;
+      video.allow = "autoplay; encrypted-media; picture-in-picture";
+      video.title = document.title;
+      video.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        cfg.yt +
+        "?autoplay=1&start=" +
+        b.dataset.at;
+      $("#embed").replaceChildren(video);
+    }
+  };
+});
+modal.onclose = () => {
+  player.pause();
+  $("#embed").replaceChildren();
+};
+all(".copy").forEach(
+  (b) =>
+    (b.onclick = async () => {
+      let ok = true;
+      const el = b.nextElementSibling;
+      try {
+        await navigator.clipboard.writeText(el.textContent.trimEnd());
+      } catch {
+        const range = document.createRange(),
+          sel = getSelection();
+        range.selectNodeContents(el);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+        if (ok) sel.removeAllRanges();
+      }
+      b.textContent = ok ? "Copiado ✓" : "Seleccionado";
+      setTimeout(() => (b.textContent = "Copiar"), 1700);
+    }),
+);
+let current,
+  items = [];
+function fold(s) {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+function mark() {
+  const active =
+    items.filter(([sec]) => sec.getBoundingClientRect().top <= 128).pop() ||
+    items[0];
+  items.forEach((pair) =>
+    pair === active
+      ? pair[1].setAttribute("aria-current", "location")
+      : pair[1].removeAttribute("aria-current"),
+  );
+}
+function filter() {
+  const key = fold(search.value.trim());
+  toc.replaceChildren();
+  items = [];
+  current.querySelectorAll("section").forEach((sec) => {
+    sec.hidden = !fold(sec.textContent).includes(key);
+    if (sec.hidden) return;
+    const full = fold(sec.querySelector("h2").textContent).includes(key);
+    sec
+      .querySelectorAll(".cue")
+      .forEach((p) => (p.hidden = !full && !fold(p.textContent).includes(key)));
+    const a = document.createElement("a");
+    a.textContent = sec.dataset.title;
+    a.href = "#" + sec.id;
+    toc.append(a);
+    items.push([sec, a]);
+  });
+  $("#none").hidden = !!items.length;
+  mark();
+}
+const mobile = matchMedia("(max-width:900px)");
+$("details").open = !mobile.matches;
+function route() {
+  const target = document.getElementById(location.hash.slice(1));
+  const next = target?.closest("article") || $("#guia");
+  if (current !== next) {
+    current = next;
+    search.value = "";
+    all("article").forEach((el) => (el.hidden = el !== next));
+    all(".tabs a").forEach((el) =>
+      el.hash === "#" + next.id
+        ? el.setAttribute("aria-current", "page")
+        : el.removeAttribute("aria-current"),
+    );
+  }
+  if (target?.matches("section") && target.hidden) search.value = "";
+  filter();
+  if (mobile.matches) $("details").open = false;
+  if (target)
+    requestAnimationFrame(() => {
+      if (target.id === "inicio") window.scrollTo(0, 0);
+      else (target === next ? $("#recursos") : target).scrollIntoView();
+    });
+}
+search.oninput = () => {
+  filter();
+  $("details").open = !mobile.matches;
+  $("#recursos").scrollIntoView();
+};
+window.addEventListener("hashchange", route);
+window.addEventListener("scroll", mark, { passive: true });
+route();
+</script>
+</body></html>

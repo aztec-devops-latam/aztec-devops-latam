@@ -1,0 +1,19 @@
+00:00 Un script que funciona sin shebang
+01:18 Shell, Bash y terminal
+02:06 TTY y pseudoterminales
+03:24 Dos pestañas y dos dispositivos
+04:09 Bash en macOS y en Linux
+05:10 Mayúsculas y minúsculas
+05:49 De hash y bang a shebang
+06:02 ¿Por qué funciona sin shebang?
+07:06 Dos resultados con echo -n
+07:42 ¿Importa indicar el intérprete?
+08:02 strace y el error ENOEXEC
+08:37 El comando paso a paso
+09:57 Agregamos #!/bin/bash
+10:13 Qué pasa cuando falta el shebang
+10:44 ¿Para qué sirve #!/usr/bin/env bash?
+11:51 El script que devuelve cero segundos
+12:33 Homebrew y la ruta del intérprete
+13:23 Cómo busca env en el PATH
+14:12 Lo que aprendí al investigar

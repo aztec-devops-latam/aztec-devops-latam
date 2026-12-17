@@ -13,3 +13,5 @@ En GitHub, descarga el ZIP desde **Code** o clona el repositorio. Abre la carpet
 El nombre de cada archivo coincide con el que aparece en pantalla. Si su contenido cambia, cada versión vive en una carpeta distinta. Así puedes comparar las dos en el mismo commit.
 
 Cada serie tiene su propia numeración. Los próximos episodios seguirán el patrón de carpetas `fundamentos/02-tema/` y `system-design/01-tema/`. La etiqueta `fundamentos-01-shebang-v1` identifica el material de esta edición.
+
+La [página del episodio](docs/index.html) reúne guía, ejemplos y transcripción. Consulta [cómo generar la página](sitio/README.md) para probar los cambios en tu equipo.
