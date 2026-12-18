@@ -49,16 +49,15 @@ body.compact { --rail:60px }
   background:transparent; cursor:pointer; font:inherit;
 }
 #menu svg { margin:0; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
-#menu a[aria-current], #menu :is(a,button):hover { background:#143339; color:#51e4ce }
+#menu a { background:#143339; color:#51e4ce }
+#menu :is(a,button):hover { background:#1a4147; color:#65f1dc }
+#menu :is(a,button):focus-visible { outline:3px solid #ffd564 }
 #menu strong { display:block; margin:24px 10px 8px; color:#9bb4c3; font-size:14px }
 #menu button { margin-bottom:12px }
 #episodes b { display:none }
 body:not(.compact) #episodes a {
   margin-left:20px; padding-left:16px; border-radius:0 7px 7px 0;
-  border-left:2px solid #365361; color:#a5dfda; min-height:38px;
-}
-body:not(.compact) #episodes a:is([aria-current],:hover,:focus-visible) {
-  color:#65f1dc; border-color:#51e4ce; background:#143339; font-weight:650;
+  border-left:2px solid #51e4ce; color:#65f1dc; font-weight:650; min-height:38px;
 }
 .compact #episodes b { display:block; width:20px; text-align:center }
 .compact #menu :is(strong,span) { display:none }
