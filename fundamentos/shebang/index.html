@@ -582,8 +582,80 @@ iframe {
     overflow-wrap: anywhere;
   }
 }
+
+body { --rail:204px; padding-left:var(--rail) }
+body.compact { --rail:60px }
+.wrap { width:min(1160px,90%) }
+#menu {
+  position:fixed; inset:0 auto 0 0; width:var(--rail); z-index:20;
+  background:#0c1925; border-right:1px solid #243640; padding:14px 8px;
+  overflow:auto; font:500 15px/1.5 system-ui,sans-serif;
+}
+#menu :is(a,button) {
+  display:flex; align-items:center; gap:12px; padding:0 11px; border:0;
+  min-height:42px; border-radius:8px; color:#d9e6ef; text-decoration:none;
+  background:transparent; cursor:pointer; font:inherit;
+}
+#menu svg { margin:0; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+#menu a[aria-current], #menu :is(a,button):hover { background:#143339; color:#51e4ce }
+#menu strong { display:block; margin:24px 10px 8px; color:#9bb4c3; font-size:14px }
+#menu button { margin-bottom:12px }
+.compact #menu :is(strong,span) { display:none }
+.compact #menu button svg { transform:scaleX(-1) }
+@media(max-width:1100px) {
+  body:not(.compact) .stage, body:not(.compact) .body { grid-template-columns:minmax(0,1fr) }
+  body:not(.compact) .side { position:static }
+}
+@media(max-width:900px) {
+  body,body.compact { padding-left:0; padding-top:54px }
+  #menu { inset:0 0 auto; width:100%; padding:6px 12px; max-height:80vh; border-bottom:1px solid #243640 }
+  #menu button { float:left; margin:0 10px 0 0 }
+  #menu strong { clear:both; margin-top:12px }
+  .compact #menu #episodes { display:none }
+  .compact #menu > a span { display:inline }
+  #recursos { top:54px }
+  html { scroll-padding-top:145px }
+  .bar nav { gap:10px }
+}
+@media(max-width:530px) { .bar .brand b { display:none } }
 </style>
 <body data-gh="aztec-devops-latam/aztec-devops-latam" data-yt="" data-src="">
+<div id="menu" role="navigation" aria-label="Navegación principal">
+<button type="button" aria-expanded="true" aria-controls="episodes">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>Menú</span>
+</button>
+<a href="../../" title="Inicio" aria-label="Inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="../../fundamentos/shebang/" title="Shebang" aria-label="Shebang" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM7 9l3 3-3 3m5 0h5"/></svg><span>Shebang</span></a></div>
+</div>
+<script>
+(() => {
+  const button = document.querySelector("#menu button");
+  const mobile = matchMedia("(max-width:900px)");
+  function render(collapsed) {
+    document.body.classList.toggle("compact", collapsed);
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.title = collapsed ? "Abrir menú" : "Cerrar menú";
+    button.setAttribute("aria-label", button.title);
+  }
+  function init() {
+    let compact = mobile.matches;
+    try { compact ||= localStorage.getItem("compact") === "yes"; } catch {}
+    render(compact);
+  }
+  button.onclick = () => {
+    const compact = !document.body.classList.contains("compact");
+    render(compact);
+    if (!mobile.matches) {
+      try { localStorage.setItem("compact", compact ? "yes" : "no"); } catch {}
+    }
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && mobile.matches) render(true);
+  });
+  mobile.addEventListener("change", init);
+  init();
+})();
+</script>
+
 <header><div class="wrap bar"><a href="../../" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><title>Aztec DevOps LATAM</title>
 <polygon points="0,224 0,177 28,177 28,130 56,130 56,83 92,83 92,45 122,45 122,6 198,6 198,45 228,45 228,83 264,83 264,130 292,130 292,177 320,177 320,224" fill="#43DED0"/>
 <polygon points="146,45 146,25 174,25 174,45" fill="#08101C"/>

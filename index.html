@@ -17,18 +17,12 @@ legacyLink();
 body {
   margin:0; color:#f1f6f9; background:#08121c;
   font:17px/1.6 "Avenir Next",system-ui,sans-serif;
-  display:grid; grid-template-columns:clamp(235px,22vw,315px) 1fr;
+  display:flex; flex-direction:column;
   min-height:100vh; min-height:100svh;
 }
-nav { padding:52px 28px; border-right:1px solid #243640; background:#0c1925 }
-h2 { margin:0 0 26px; font:600 13px/1.5 monospace; letter-spacing:.15em; color:#96acbd; text-transform:uppercase }
-summary { cursor:pointer; font-weight:650 }
-summary::marker { color:#51e4ce; font-size:.8em }
-ul { margin:8px 0 22px 5px; padding-left:14px; list-style:none; border-left:1px solid #345160 }
 a { color:#51e4ce; text-decoration:none }
 a:hover { text-decoration:underline }
-li a { display:block; border-radius:7px; padding:7px 12px; background:#122e36 }
-main { display:grid; place-items:center; padding:44px 24px; text-align:center;
+main { flex:1; display:grid; place-items:center; padding:44px 24px; text-align:center;
   background:radial-gradient(ellipse at 50% 34%,#10303880,transparent 55%) }
 svg { width:clamp(140px,16vw,196px); display:block; margin:auto }
 h1 { font-size:clamp(32px,4.7vw,65px); letter-spacing:-.045em; line-height:1.1; margin:32px 0 18px }
@@ -38,15 +32,83 @@ p { color:#b1c4d1; max-width:540px; margin:auto; text-wrap:balance }
 .links a { overflow-wrap:anywhere }
 @media(max-width:720px) {
   body { display:flex; flex-direction:column }
-  nav { padding:20px 24px; border:0; border-bottom:1px solid #243640 }
-  h2 { margin-bottom:10px }
-  ul { margin-bottom:0 }
   main { flex:1 }
   .links { font-size:15px }
 }
+body { --rail:204px; padding-left:var(--rail) }
+body.compact { --rail:60px }
+.wrap { width:min(1160px,90%) }
+#menu {
+  position:fixed; inset:0 auto 0 0; width:var(--rail); z-index:20;
+  background:#0c1925; border-right:1px solid #243640; padding:14px 8px;
+  overflow:auto; font:500 15px/1.5 system-ui,sans-serif;
+}
+#menu :is(a,button) {
+  display:flex; align-items:center; gap:12px; padding:0 11px; border:0;
+  min-height:42px; border-radius:8px; color:#d9e6ef; text-decoration:none;
+  background:transparent; cursor:pointer; font:inherit;
+}
+#menu svg { margin:0; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+#menu a[aria-current], #menu :is(a,button):hover { background:#143339; color:#51e4ce }
+#menu strong { display:block; margin:24px 10px 8px; color:#9bb4c3; font-size:14px }
+#menu button { margin-bottom:12px }
+.compact #menu :is(strong,span) { display:none }
+.compact #menu button svg { transform:scaleX(-1) }
+@media(max-width:1100px) {
+  body:not(.compact) .stage, body:not(.compact) .body { grid-template-columns:minmax(0,1fr) }
+  body:not(.compact) .side { position:static }
+}
+@media(max-width:900px) {
+  body,body.compact { padding-left:0; padding-top:54px }
+  #menu { inset:0 0 auto; width:100%; padding:6px 12px; max-height:80vh; border-bottom:1px solid #243640 }
+  #menu button { float:left; margin:0 10px 0 0 }
+  #menu strong { clear:both; margin-top:12px }
+  .compact #menu #episodes { display:none }
+  .compact #menu > a span { display:inline }
+  #recursos { top:54px }
+  html { scroll-padding-top:145px }
+  .bar nav { gap:10px }
+}
+@media(max-width:530px) { .bar .brand b { display:none } }
+
 </style>
 <body>
-<nav aria-label="Episodios"><h2>Episodios</h2><details open><summary>Fundamentos</summary><ul><li><a href="fundamentos/shebang/">Shebang</a></li></ul></details></nav>
+<div id="menu" role="navigation" aria-label="Navegación principal">
+<button type="button" aria-expanded="true" aria-controls="episodes">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>Menú</span>
+</button>
+<a href="./" title="Inicio" aria-label="Inicio" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="./fundamentos/shebang/" title="Shebang" aria-label="Shebang"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM7 9l3 3-3 3m5 0h5"/></svg><span>Shebang</span></a></div>
+</div>
+<script>
+(() => {
+  const button = document.querySelector("#menu button");
+  const mobile = matchMedia("(max-width:900px)");
+  function render(collapsed) {
+    document.body.classList.toggle("compact", collapsed);
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.title = collapsed ? "Abrir menú" : "Cerrar menú";
+    button.setAttribute("aria-label", button.title);
+  }
+  function init() {
+    let compact = mobile.matches;
+    try { compact ||= localStorage.getItem("compact") === "yes"; } catch {}
+    render(compact);
+  }
+  button.onclick = () => {
+    const compact = !document.body.classList.contains("compact");
+    render(compact);
+    if (!mobile.matches) {
+      try { localStorage.setItem("compact", compact ? "yes" : "no"); } catch {}
+    }
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && mobile.matches) render(true);
+  });
+  mobile.addEventListener("change", init);
+  init();
+})();
+</script>
+
 <main><div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><title>Aztec DevOps LATAM</title>
 <polygon points="0,224 0,177 28,177 28,130 56,130 56,83 92,83 92,45 122,45 122,6 198,6 198,45 228,45 228,83 264,83 264,130 292,130 292,177 320,177 320,224" fill="#43DED0"/>
