@@ -98,6 +98,10 @@ body:not(.compact) #episodes a {
     try { compact ||= localStorage.getItem("compact") === "yes"; } catch {}
     render(compact);
   }
+  document.addEventListener("video-size", event => {
+    if (event.detail) render(true);
+    else init();
+  });
   button.onclick = () => {
     const compact = !document.body.classList.contains("compact");
     render(compact);

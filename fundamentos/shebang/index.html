@@ -592,6 +592,26 @@ body .body.wrap { grid-template-columns:minmax(0,1fr) minmax(0,41%); gap:4%; pad
   .tabs a { font-size:13px }
 }
 
+.media nav { gap:clamp(10px,1.5vw,22px); flex-wrap:wrap; align-items:center }
+#resize {
+  border:1px solid #365361; border-radius:6px; padding:6px 10px;
+  font-size:14px; font-weight:600; color:var(--a); background:#122e36;
+}
+#resize:hover { border-color:var(--a) }
+@media(min-width:901px) {
+  body.large-video .body.wrap { grid-template-columns:minmax(0,1fr) minmax(0,53%) }
+  .large-video .side { top:73px }
+  .large-video .tools { max-height:calc(100svh - min(27vw,346px) - 150px) }
+  .large-video #content { overflow-wrap:anywhere }
+}
+@media(max-width:900px) {
+  .large-video #embed { margin-inline:calc(50% - 50vw) }
+  .large-video #embed :is(video,iframe) { max-height:44svh }
+  .large-video #content :is(section,.command),.large-video #transcripcion {
+    scroll-margin-top:calc(min(57vw,45svh) + 46px)
+  }
+}
+
 body { --rail:204px; padding-left:var(--rail) }
 body.compact { --rail:60px }
 .wrap { width:min(1160px,90%) }
@@ -654,6 +674,10 @@ body:not(.compact) #episodes a {
     try { compact ||= localStorage.getItem("compact") === "yes"; } catch {}
     render(compact);
   }
+  document.addEventListener("video-size", event => {
+    if (event.detail) render(true);
+    else init();
+  });
   button.onclick = () => {
     const compact = !document.body.classList.contains("compact");
     render(compact);
@@ -686,7 +710,7 @@ body:not(.compact) #episodes a {
 <div class="wrap body">
 <aside><div class="side">
 <div class="media"><div id="embed"><video controls playsinline preload="none" hidden><track label="Español" kind="captions" srclang="es" src=""></video></div>
-<nav aria-label="Enlaces del episodio"><a id="watch" hidden target="_blank" rel="noopener">YouTube ↗</a><a href="https://github.com/aztec-devops-latam/aztec-devops-latam/tree/main/fundamentos/01-shebang" target="_blank" rel="noopener">GitHub ↗</a></nav></div>
+<nav aria-label="Enlaces del episodio"><a id="watch" hidden target="_blank" rel="noopener">YouTube ↗</a><a href="https://github.com/aztec-devops-latam/aztec-devops-latam/tree/main/fundamentos/01-shebang" target="_blank" rel="noopener">GitHub ↗</a><button id="resize" aria-controls="embed" hidden>Ampliar video</button></nav></div>
 <div class="tools"><label for="search">Buscar en esta sección</label><input id="search" type="search" placeholder="Buscar…"><details id="contents" open><summary>En esta página</summary><div id="toc"></div></details></div>
 </div></aside>
 <div id="content">
@@ -923,5 +947,20 @@ search.oninput = () => {
 window.addEventListener("hashchange", route);
 window.addEventListener("scroll", mark, { passive: true });
 route();
+
+const resizeVideo = $("#resize");
+resizeVideo.hidden = !(cfg.yt || cfg.src);
+function setLarge(large) {
+  const anchor = all("#episodio h2, .cue, .command").find(el =>
+    el.getBoundingClientRect().bottom > innerHeight / 2);
+  const top = anchor?.getBoundingClientRect().top;
+  document.body.classList.toggle("large-video", large);
+  document.dispatchEvent(new CustomEvent("video-size", {detail: large}));
+  resizeVideo.textContent = large ? "Tamaño normal" : "Ampliar video";
+  if (anchor && scrollY > 320)
+    window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+}
+resizeVideo.onclick = () => setLarge(!document.body.classList.contains("large-video"));
+mobile.addEventListener("change", () => setLarge(false));
 </script>
 </body></html>
