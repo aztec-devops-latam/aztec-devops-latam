@@ -62,10 +62,6 @@ body:not(.compact) #episodes a {
 .compact #episodes b { display:block; width:20px; text-align:center }
 .compact #menu :is(strong,span) { display:none }
 .compact #menu button svg { transform:scaleX(-1) }
-@media(max-width:1100px) {
-  body:not(.compact) .stage, body:not(.compact) .body { grid-template-columns:minmax(0,1fr) }
-  body:not(.compact) .side { position:static }
-}
 @media(max-width:900px) {
   body,body.compact { padding-left:0; padding-top:54px }
   #menu { inset:0 0 auto; width:100%; padding:6px 12px; max-height:80vh; border-bottom:1px solid #243640 }
