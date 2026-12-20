@@ -1,0 +1,13 @@
+/data/.aztec-mooziq
+__pycache__/
+*.pyc
+.terraform/
+*.tfstate*
+*.tfplan
+hola.txt
+.env
+*.tfvars
+
+*.tfvars.json
+.env.*
+.DS_Store

@@ -4,7 +4,7 @@
 
 <h1 align="center">Aztec DevOps LATAM</h1>
 
-<p align="center">Aprende DevOps en español con ejemplos que puedes ejecutar en tu terminal.<br>Cada episodio incluye una guía, comandos y la transcripción del video.</p>
+<p align="center">Aprende DevOps en español con ejemplos que puedes ejecutar en tu terminal.<br>Explora el código de cada episodio.</p>
 
 <p align="right">
   <a href="https://aztecdevopslatam.live/">aztecdevopslatam.live</a>
@@ -30,13 +30,23 @@
         </ul>
       </td>
     </tr>
+    <tr>
+      <td>System Design</td>
+      <td><a href="system-design/02-system-design/">Introducción al diseño de sistemas</a></td>
+      <td>
+        <a href="system-design/02-system-design/01_eager_loading/">Carga completa</a> ·
+        <a href="system-design/02-system-design/02_lazy_loading/">Carga bajo demanda</a> ·
+        <a href="system-design/02-system-design/04_mvc_refactor/">MVC</a> ·
+        <a href="system-design/02-system-design/05_terraform_examples/">Terraform</a>
+      </td>
+    </tr>
   </tbody>
 </table>
 
 ## Cómo usar el repositorio
 
-En GitHub, descarga el ZIP desde **Code** o clona el repositorio. Abre la carpeta del episodio y sigue su guía. Los ejemplos que cambian archivos trabajan en una copia temporal.
+En GitHub, descarga el ZIP desde **Code** o clona el repositorio. Para probar System Design con Python 3.10 o posterior, ejecuta `python3 system-design/02-system-design/02_lazy_loading/main.py --albums` desde la raíz.
 
 El nombre de cada archivo coincide con el que aparece en pantalla. Si su contenido cambia, cada versión vive en una carpeta distinta. Así puedes comparar las dos en el mismo commit.
 
-Cada serie tiene su propia numeración. Los próximos episodios seguirán el patrón de carpetas `fundamentos/02-tema/` y `system-design/01-tema/`. La etiqueta `fundamentos-01-shebang-v1` identifica el material de esta edición.
+Cada serie tiene su propia numeración. La etiqueta `fundamentos-01-shebang-v1` identifica el material de esta edición.
