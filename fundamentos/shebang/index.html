@@ -567,11 +567,11 @@ iframe {
   }
 }
 .lesson h1 { font-size:clamp(26px,3.6vw,48px); margin:30px 0; line-height:1.15 }
-body .body.wrap { grid-template-columns:minmax(0,1fr) minmax(0,41%); gap:4%; padding-top:30px }
+body .body.wrap { grid-template-columns:minmax(0,41%) minmax(0,1fr); gap:4%; padding-top:30px }
 #embed iframe,#embed video { border-radius:12px; background:#050d15 }
 @media(min-width:901px) {
-  .body > aside { grid-column:2; grid-row:1 }
-  #content { grid-column:1; grid-row:1 }
+  .body > aside { grid-column:1; grid-row:1 }
+  #content { grid-column:2; grid-row:1 }
 }
 .media nav { display:flex; justify-content:center; gap:28px; padding:10px 0 14px }
 .media nav a { font-size:15px; color:var(--a); font-weight:600 }
@@ -599,7 +599,7 @@ body .body.wrap { grid-template-columns:minmax(0,1fr) minmax(0,41%); gap:4%; pad
 }
 #resize:hover { border-color:var(--a) }
 @media(min-width:901px) {
-  body.large-video .body.wrap { grid-template-columns:minmax(0,1fr) minmax(0,53%) }
+  body.large-video .body.wrap { grid-template-columns:minmax(0,53%) minmax(0,1fr) }
   .large-video .side { top:73px }
   .large-video .tools { max-height:calc(100svh - min(27vw,346px) - 150px) }
   .large-video #content { overflow-wrap:anywhere }
