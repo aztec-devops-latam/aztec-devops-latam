@@ -658,7 +658,7 @@ body:not(.compact) #episodes a {
 <button type="button" aria-expanded="true" aria-controls="episodes">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>Menú</span>
 </button>
-<a href="../../" title="Inicio" aria-label="Inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="../../fundamentos/shebang/" title="Shebang" aria-label="Shebang" aria-current="page"><b aria-hidden="true">S</b><span>Shebang</span></a></div>
+<a href="../../" title="Inicio" aria-label="Inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="../../fundamentos/shebang/" title="Shebang" aria-label="Shebang" aria-current="page"><b aria-hidden="true">S</b><span>Shebang</span></a><strong>System Design</strong><a href="../../system-design/introduccion/" title="Introducción" aria-label="Introducción"><b aria-hidden="true">I</b><span>Introducción</span></a></div>
 </div>
 <script>
 (() => {
@@ -856,7 +856,7 @@ if (cfg.src) {
 }
 all("[data-at]").forEach(b => {
   b.disabled = !(cfg.src || cfg.yt);
-  b.title = "Reproducir desde " + b.textContent;
+  if (!b.disabled) b.title = "Reproducir desde " + b.textContent;
   b.onclick = () => {
     const time = Number(b.dataset.at);
     if (cfg.src) {

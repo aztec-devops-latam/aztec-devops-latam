@@ -29,6 +29,10 @@ svg { width:clamp(140px,16vw,196px); display:block; margin:auto }
 h1 { font-size:clamp(32px,4.7vw,65px); letter-spacing:-.045em; line-height:1.1; margin:32px 0 18px }
 h1 span { color:#51e4ce }
 p { color:#b1c4d1; max-width:540px; margin:auto; text-wrap:balance }
+.catalog { display:grid; max-width:570px; margin:26px auto 0; padding:0; list-style:none; text-align:left; gap:10px }
+.catalog a { display:block; padding:12px 18px; background:#101f2b; border:1px solid #243e4b; border-radius:10px; color:#f1f6f9; font-weight:600; line-height:1.35 }
+.catalog a:is(:hover,:focus-visible) { border-color:#51e4ce; text-decoration:none }
+.catalog small { display:block; color:#51e4ce; margin-bottom:4px }
 .links { margin-top:28px; display:flex; gap:12px 24px; flex-wrap:wrap; justify-content:center; font-weight:600 }
 .links a { overflow-wrap:anywhere }
 @media(max-width:720px) {
@@ -82,7 +86,7 @@ body:not(.compact) #episodes a {
 <button type="button" aria-expanded="true" aria-controls="episodes">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>Menú</span>
 </button>
-<a href="./" title="Inicio" aria-label="Inicio" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="./fundamentos/shebang/" title="Shebang" aria-label="Shebang"><b aria-hidden="true">S</b><span>Shebang</span></a></div>
+<a href="./" title="Inicio" aria-label="Inicio" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="./fundamentos/shebang/" title="Shebang" aria-label="Shebang"><b aria-hidden="true">S</b><span>Shebang</span></a><strong>System Design</strong><a href="./system-design/introduccion/" title="Introducción" aria-label="Introducción"><b aria-hidden="true">I</b><span>Introducción</span></a></div>
 </div>
 <script>
 (() => {
@@ -131,6 +135,7 @@ body:not(.compact) #episodes a {
 </svg>
 <h1>Aztec DevOps <span>LATAM</span></h1>
 <p>Aprende DevOps en español con ejemplos que puedes ejecutar en tu terminal. Cada episodio incluye una guía, comandos y la transcripción del video.</p>
+<ul class="catalog" aria-label="Episodios"><li><a href="./system-design/introduccion/"><small>System Design 01</small>¿Qué es el diseño de sistemas y cómo se toman decisiones?</a></li><li><a href="./fundamentos/shebang/"><small>Fundamentos 01</small>¿Por qué funciona un script sin shebang?</a></li></ul>
 <div class="links"><a href="https://github.com/aztec-devops-latam/aztec-devops-latam">GitHub ↗</a><a href="https://www.youtube.com/@AztecDevOpsLATAM">YouTube ↗</a></div>
 </div></main>
 </body></html>

@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../favicon.svg">
+<title>¿Qué es el diseño de sistemas y cómo se toman decisiones? · Aztec DevOps LATAM</title>
+<meta name="description" content="Una estudiante decide dejar su programa como está. Seguimos una consulta desde la RAM hasta el disco y exploramos cómo cambian las decisiones de diseño al crecer el sistema.">
+<style>:root {
+  --bg: #08121c;
+  --line: #243640;
+  --a: #51e4ce;
+  --g: #ffd564;
+  --mut: #a7bdca;
+  --code: "JetBrains Mono NL", Menlo, Consolas, monospace;
+  color-scheme: dark;
+  scroll-padding-top: 91px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f1f6f9;
+  font:
+    17px/1.65 "Avenir Next",
+    system-ui,
+    sans-serif;
+}
+a {
+  color: var(--a);
+  text-decoration: none;
+}
+a:hover,
+summary:hover {
+  color: white;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--g);
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  width: min(1160px, 90vw);
+  margin: auto;
+}
+header {
+  background: #070f17;
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+nav,
+.brand,
+.tabs,
+.buttons,
+footer .wrap {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.bar {
+  height: 82px;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 21px;
+  color: white;
+  letter-spacing: -0.8px;
+  gap: 13px;
+}
+.brand svg {
+  width: 61px;
+}
+.brand span,
+h1 span,
+.lines span,
+.response span {
+  color: var(--a);
+}
+nav a {
+  font-size: 15px;
+  color: #c0d0da;
+  font-weight: 600;
+}
+.hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 74% 62%, #10343899, transparent 58%), #08131e;
+  overflow: hidden;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#38747588 0.85px, transparent 1.2px) 0 0/22px 22px;
+  mask-image: linear-gradient(90deg, transparent 29%, #000);
+}
+.stage {
+  display: grid;
+  grid-template-columns: 1.13fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding: 66px 0 60px;
+  position: relative;
+}
+.kicker,
+summary,
+aside label {
+  font: 700 13px var(--code);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: var(--g);
+}
+em {
+  color: #8398a7;
+  margin: 0 6px;
+  font-style: normal;
+}
+h1 {
+  font-size: clamp(44px, 4.8vw, 72px);
+  line-height: 1.055;
+  letter-spacing: -0.043em;
+  margin: 24px 0;
+  font-weight: 700;
+}
+.stage p {
+  color: #bed0dc;
+  max-width: 490px;
+  margin: 0 0 31px;
+  font-size: 18px;
+  line-height: 1.58;
+}
+.buttons {
+  gap: 24px;
+  font-weight: 700;
+  font-size: 16px;
+}
+#play {
+  background: var(--a);
+  color: #041b1e;
+  padding: 13px 24px;
+  border-radius: 7px;
+  font-weight: 750;
+}
+#play:hover {
+  background: #8cfde6;
+}
+.buttons a {
+  color: #edf4fa;
+  border-bottom: 1px solid #4d6971;
+  padding: 7px 0;
+}
+.window {
+  background: #08111e;
+  border: 1px solid #39626b;
+  border-radius: 15px;
+  box-shadow: 0 25px 50px #0004;
+  overflow: hidden;
+}
+.cap {
+  background: #102534;
+  color: #d4dfec;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  font: 14px var(--code);
+}
+i {
+  background: #fa8277;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+}
+i + i {
+  background: var(--g);
+}
+i + i + i {
+  background: var(--a);
+}
+.cap strong {
+  margin: auto;
+  position: relative;
+  left: -20px;
+}
+.compare {
+  display: flex;
+  padding: 16px 23px 4px;
+  gap: 6px;
+}
+.compare button {
+  font: 600 14px/2.2 system-ui;
+  padding: 1px 14px;
+  border-radius: 5px;
+  color: var(--mut);
+}
+.compare button[aria-pressed="true"] {
+  color: var(--a);
+  background: #14353a;
+}
+.lines,
+.response {
+  font: clamp(15px, 1.34vw, 19px) / 1.7 var(--code);
+  padding: 15px 28px;
+  counter-reset: line;
+}
+.lines {
+  height: 8.4em;
+}
+.lines div {
+  white-space: pre;
+  counter-increment: line;
+}
+.lines div:before {
+  content: counter(line);
+  margin-right: 23px;
+  color: #7d9caf;
+}
+.lines u {
+  color: #d2a5ff;
+  text-decoration: none;
+}
+.lines b,
+.response b {
+  color: var(--g);
+  font-weight: 500;
+}
+.response {
+  border-top: 1px solid var(--line);
+  background: #0a1521;
+  padding-bottom: 22px;
+}
+.response small {
+  font-size: 1em;
+  color: var(--mut);
+}
+#explain {
+  color: #b7ced6;
+  font-size: 15px;
+  text-align: center;
+  padding: 16px 2px 0;
+}
+#recursos {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #0b1823;
+  border-block: 1px solid var(--line);
+}
+#recursos .wrap { color:var(--a); font-size:16px; font-weight:650; padding-block:15px }
+.body {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 7%;
+  padding-block: 56px 96px;
+}
+.side {
+  position: sticky;
+  top: 98px;
+}
+.side label {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+}
+input {
+  width: 100%;
+  background: #0c1a27;
+  border: 1px solid #324755;
+  border-radius: 6px;
+  padding: 9px 14px;
+  margin: 12px 0 24px;
+  outline-color: var(--a);
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+#toc {
+  max-height: calc(100vh - 280px);
+  overflow: auto;
+}
+#toc a {
+  display: block;
+  border-left: 2px solid var(--line);
+  padding: 7px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b6c7d1;
+}
+#toc a:hover,
+#toc a[aria-current] {
+  border-color: var(--a);
+  color: var(--a);
+}
+section {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 26px;
+  margin-bottom: 36px;
+}
+h2 {
+  font-size: clamp(25px, 2.4vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  margin: 0 0 20px;
+}
+article p {
+  color: #ccdae2;
+  max-width: 74ch;
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 600;
+  color: var(--mut);
+  background: #101f2c;
+}
+td:first-child {
+  white-space: nowrap;
+  font-family: var(--code);
+  color: var(--g);
+}
+code {
+  font: 0.9em var(--code);
+  color: #9fe4dd;
+}
+pre {
+  margin: 0;
+  overflow: auto;
+  padding: 50px 20px 20px;
+  line-height: 1.55;
+}
+pre code {
+  color: #e5eefa;
+}
+.snippet {
+  position: relative;
+  background: #0c1a28;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 20px 0;
+}
+.copy,
+.stamp,
+dialog button {
+  font: 600 13px var(--code);
+  padding: 7px 10px;
+  background: #14353a;
+  color: var(--a);
+  border-radius: 5px;
+}
+.stamp {
+  margin-right: 15px;
+  vertical-align: middle;
+}
+.stamp:disabled {
+  color: var(--mut);
+  background: transparent;
+  cursor: auto;
+}
+.copy {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+}
+.copy:hover,
+.stamp:enabled:hover {
+  color: white;
+}
+.cue {
+  line-height: 1.7;
+  margin: 12px 0;
+}
+a[download]::after {
+  content: " ↓";
+  font-weight: 600;
+}
+footer {
+  background: #050d15;
+  padding: 34px 0;
+}
+footer .wrap {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+footer ul:empty {
+  display: none;
+}
+dialog {
+  width: min(1000px, 96vw);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+dialog::backdrop {
+  background: #020812dd;
+}
+dialog form {
+  text-align: right;
+  margin-bottom: 10px;
+}
+video,
+iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 76vh;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-block: 32px;
+  }
+  .side {
+    position: static;
+  }
+  #toc {
+    max-height: 240px;
+  }
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding-block: 45px;
+  }
+  .stage p {
+    max-width: 640px;
+  }
+  h1 {
+    font-size: clamp(40px, 8.5vw, 67px);
+  }
+  h1 br {
+    display: none;
+  }
+  h1 span br {
+    display: inline;
+  }
+  .example {
+    width: min(560px, 100%);
+    margin: auto;
+    min-width: 0;
+  }
+  .hero:before {
+    mask-image: linear-gradient(transparent 25%, #000);
+  }
+  .tabs {
+    gap: 22px;
+  }
+  .tabs a {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 9px;
+  }
+  .brand svg {
+    width: 44px;
+  }
+  .bar {
+    height: 69px;
+    gap: 5px;
+  }
+  nav {
+    gap: 14px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  .buttons {
+    gap: 15px;
+    font-size: 15px;
+  }
+  .stamp {
+    margin: 0 9px 0 0;
+    padding: 6px;
+  }
+  .cue {
+    font-size: 16px;
+  }
+  aside,
+  #content {
+    min-width: 0;
+  }
+  .lines,
+  .response {
+    padding-inline: 16px;
+  }
+  .lines div:before {
+    margin-right: 15px;
+  }
+  .compare {
+    padding-left: 10px;
+  }
+  .compare button {
+    padding-inline: 10px;
+  }
+  #play {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 480px) {
+  .stage p {
+    font-size: 16px;
+  }
+  .stage {
+    padding-top: 33px;
+  }
+  .tabs {
+    gap: 17px;
+  }
+  .tabs a {
+    font-size: 13px;
+  }
+  .lines,
+  .response {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+  .wrap {
+    width: 92vw;
+  }
+  td,
+  th {
+    padding: 10px 6px;
+  }
+  table {
+    font-size: 13px;
+  }
+  .buttons {
+    font-size: 14px;
+  }
+  #explain {
+    font-size: 14px;
+  }
+  .body {
+    padding-block: 25px;
+  }
+  h2 {
+    overflow-wrap: anywhere;
+  }
+}
+.lesson h1 { font-size:clamp(26px,3.6vw,48px); margin:30px 0; line-height:1.15 }
+body .body.wrap { grid-template-columns:minmax(0,41%) minmax(0,1fr); gap:4%; padding-top:30px }
+#embed iframe,#embed video { border-radius:12px; background:#050d15 }
+@media(min-width:901px) {
+  .body > aside { grid-column:1; grid-row:1 }
+  #content { grid-column:2; grid-row:1 }
+}
+.media nav { display:flex; justify-content:center; gap:28px; padding:10px 0 14px }
+.media nav a { font-size:15px; color:var(--a); font-weight:600 }
+.tools { max-height:calc(100svh - 32vw - 160px); min-height:105px; overflow:auto }
+.command { margin:22px 0; border-left:2px solid var(--a); padding-left:16px }
+.command h3 { line-height:1.5; font-size:18px; color:var(--a) }
+
+#comandos summary { color:var(--a); font-size:15px; margin-bottom:20px }
+@media(max-width:900px) {
+  body .body.wrap { display:block; padding-top:0 }
+  .body aside { display:contents }
+  .body .side { display:contents }
+  .media { position:sticky; top:110px; background:var(--bg); z-index:4 }
+  #embed iframe,#embed video { max-height:32svh }
+  .tools { max-height:none; min-height:0; margin-bottom:22px }
+  #content :is(section,.command),#transcripcion { scroll-margin-top:calc(min(52vw,33svh) + 26px) }
+  .tabs { gap:14px }
+  .tabs a { font-size:13px }
+}
+
+.media nav { gap:clamp(10px,1.5vw,22px); flex-wrap:wrap; align-items:center }
+#resize {
+  border:1px solid #365361; border-radius:6px; padding:6px 10px;
+  font-size:14px; font-weight:600; color:var(--a); background:#122e36;
+}
+#resize:hover { border-color:var(--a) }
+@media(min-width:901px) {
+  body.large-video .body.wrap { grid-template-columns:minmax(0,53%) minmax(0,1fr) }
+  .large-video .side { top:73px }
+  .large-video .tools { max-height:calc(100svh - min(27vw,346px) - 150px) }
+  .large-video #content { overflow-wrap:anywhere }
+}
+@media(max-width:900px) {
+  .large-video #embed { margin-inline:calc(50% - 50vw) }
+  .large-video #embed :is(video,iframe) { max-height:44svh }
+  .large-video #content :is(section,.command),.large-video #transcripcion {
+    scroll-margin-top:calc(min(57vw,45svh) + 46px)
+  }
+}
+
+body { --rail:204px; padding-left:var(--rail) }
+body.compact { --rail:60px }
+.wrap { width:min(1160px,90%) }
+#menu {
+  position:fixed; inset:0 auto 0 0; width:var(--rail); z-index:20;
+  background:#0c1925; border-right:1px solid #243640; padding:14px 8px;
+  overflow:auto; font:500 15px/1.5 system-ui,sans-serif;
+}
+#menu :is(a,button) {
+  display:flex; align-items:center; gap:12px; padding:0 11px; border:0;
+  min-height:42px; border-radius:8px; color:#d9e6ef; text-decoration:none;
+  background:transparent; cursor:pointer; font:inherit;
+}
+#menu svg { margin:0; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round }
+#menu a { background:#143339; color:#51e4ce }
+#menu :is(a,button):hover { background:#1a4147; color:#65f1dc }
+#menu :is(a,button):focus-visible { outline:3px solid #ffd564 }
+#menu strong { display:block; margin:24px 10px 8px; color:#9bb4c3; font-size:14px }
+#menu button { margin-bottom:12px }
+#episodes b { display:none }
+body:not(.compact) #episodes a {
+  margin-left:20px; padding-left:16px; border-radius:0 7px 7px 0;
+  border-left:2px solid #51e4ce; color:#65f1dc; font-weight:650; min-height:38px;
+}
+.compact #episodes b { display:block; width:20px; text-align:center }
+.compact #menu :is(strong,span) { display:none }
+.compact #menu button svg { transform:scaleX(-1) }
+@media(max-width:900px) {
+  body,body.compact { padding-left:0; padding-top:54px }
+  #menu { inset:0 0 auto; width:100%; padding:6px 12px; max-height:80vh; border-bottom:1px solid #243640 }
+  #menu button { float:left; margin:0 10px 0 0 }
+  #menu strong { clear:both; margin-top:12px }
+  .compact #menu #episodes { display:none }
+  .compact #menu > a span { display:inline }
+  #recursos { top:54px }
+  html { scroll-padding-top:145px }
+  .bar nav { gap:10px }
+}
+@media(max-width:530px) { .bar .brand b { display:none } }
+</style>
+<body data-yt="" data-src="">
+<div id="menu" role="navigation" aria-label="Navegación principal">
+<button type="button" aria-expanded="true" aria-controls="episodes">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16m7-11-3 3 3 3"/></svg><span>Menú</span>
+</button>
+<a href="../../" title="Inicio" aria-label="Inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Inicio</span></a><div id="episodes"><strong>Fundamentos</strong><a href="../../fundamentos/shebang/" title="Shebang" aria-label="Shebang"><b aria-hidden="true">S</b><span>Shebang</span></a><strong>System Design</strong><a href="../../system-design/introduccion/" title="Introducción" aria-label="Introducción" aria-current="page"><b aria-hidden="true">I</b><span>Introducción</span></a></div>
+</div>
+<script>
+(() => {
+  const button = document.querySelector("#menu button");
+  const mobile = matchMedia("(max-width:900px)");
+  function render(collapsed) {
+    document.body.classList.toggle("compact", collapsed);
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.title = collapsed ? "Abrir menú" : "Cerrar menú";
+    button.setAttribute("aria-label", button.title);
+  }
+  function init() {
+    let compact = mobile.matches;
+    try { compact ||= localStorage.getItem("compact") === "yes"; } catch {}
+    render(compact);
+  }
+  document.addEventListener("video-size", event => {
+    if (event.detail) render(true);
+    else init();
+  });
+  button.onclick = () => {
+    const compact = !document.body.classList.contains("compact");
+    render(compact);
+    if (!mobile.matches) {
+      try { localStorage.setItem("compact", compact ? "yes" : "no"); } catch {}
+    }
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && mobile.matches) render(true);
+  });
+  mobile.addEventListener("change", init);
+  init();
+})();
+</script>
+
+<header><div class="wrap bar"><a href="../../" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><title>Aztec DevOps LATAM</title>
+<polygon points="0,224 0,177 28,177 28,130 56,130 56,83 92,83 92,45 122,45 122,6 198,6 198,45 228,45 228,83 264,83 264,130 292,130 292,177 320,177 320,224" fill="#43DED0"/>
+<polygon points="146,45 146,25 174,25 174,45" fill="#08101C"/>
+<polygon points="0,207 320,207 320,224 0,224" fill="#1AACA7"/>
+<polygon points="138,206 182,206 182,224 138,224" fill="#FFD24E"/>
+<polyline fill="none" points="79.00,142.00 79.02,140.33 79.10,138.67 79.22,137.01 79.39,135.37 79.61,133.74 79.88,132.13 80.19,130.55 80.56,128.99 80.97,127.46 81.43,125.97 81.93,124.52 82.49,123.11 83.09,121.75 83.73,120.43 84.43,119.17 85.17,117.96 85.95,116.81 86.78,115.72 87.65,114.69 88.56,113.73 89.52,112.84 90.52,112.01 91.57,111.26 92.65,110.59 93.78,109.99 94.94,109.46 96.14,109.02 97.39,108.65 98.67,108.37 99.98,108.16 101.34,108.04 102.72,108.00 104.15,108.04 105.60,108.16 107.09,108.37 108.61,108.65 110.17,109.02 111.75,109.46 113.36,109.99 115.00,110.59 116.67,111.26 118.36,112.01 120.08,112.84 121.82,113.73 123.58,114.69 125.37,115.72 127.18,116.81 129.00,117.96 130.85,119.17 132.71,120.43 134.59,121.75 136.49,123.11 138.40,124.52 140.32,125.97 142.25,127.46 144.20,128.99 146.15,130.55 148.11,132.13 150.08,133.74 152.06,135.37 154.04,137.01 156.03,138.67 158.01,140.33 160.00,142.00 161.99,143.67 163.97,145.33 165.96,146.99 167.94,148.63 169.92,150.26 171.89,151.87 173.85,153.45 175.80,155.01 177.75,156.54 179.68,158.03 181.60,159.48 183.51,160.89 185.41,162.25 187.29,163.57 189.15,164.83 191.00,166.04 192.82,167.19 194.63,168.28 196.42,169.31 198.18,170.27 199.92,171.16 201.64,171.99 203.33,172.74 205.00,173.41 206.64,174.01 208.25,174.54 209.83,174.98 211.39,175.35 212.91,175.63 214.40,175.84 215.85,175.96 217.28,176.00 218.66,175.96 220.02,175.84 221.33,175.63 222.61,175.35 223.86,174.98 225.06,174.54 226.22,174.01 227.35,173.41 228.43,172.74 229.48,171.99 230.48,171.16 231.44,170.27 232.35,169.31 233.22,168.28 234.05,167.19 234.83,166.04 235.57,164.83 236.27,163.57 236.91,162.25 237.51,160.89 238.07,159.48 238.57,158.03 239.03,156.54 239.44,155.01 239.81,153.45 240.12,151.87 240.39,150.26 240.61,148.63 240.78,146.99 240.90,145.33 240.98,143.67 241.00,142.00 240.98,140.33 240.90,138.67 240.78,137.01 240.61,135.37 240.39,133.74 240.12,132.13 239.81,130.55 239.44,128.99 239.03,127.46 238.57,125.97 238.07,124.52 237.51,123.11 236.91,121.75 236.27,120.43 235.57,119.17 234.83,117.96 234.05,116.81 233.22,115.72 232.35,114.69 231.44,113.73 230.48,112.84 229.48,112.01 228.43,111.26 227.35,110.59 226.22,109.99 225.06,109.46 223.86,109.02 222.61,108.65 221.33,108.37 220.02,108.16 218.66,108.04 217.28,108.00 215.85,108.04 214.40,108.16 212.91,108.37 211.39,108.65 209.83,109.02 208.25,109.46 206.64,109.99 205.00,110.59 203.33,111.26 201.64,112.01 199.92,112.84 198.18,113.73 196.42,114.69 194.63,115.72 192.82,116.81 191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04 127.18,167.19 125.37,168.28 123.58,169.31 121.82,170.27 120.08,171.16 118.36,171.99 116.67,172.74 115.00,173.41 113.36,174.01 111.75,174.54 110.17,174.98 108.61,175.35 107.09,175.63 105.60,175.84 104.15,175.96 102.72,176.00 101.34,175.96 99.98,175.84 98.67,175.63 97.39,175.35 96.14,174.98 94.94,174.54 93.78,174.01 92.65,173.41 91.57,172.74 90.52,171.99 89.52,171.16 88.56,170.27 87.65,169.31 86.78,168.28 85.95,167.19 85.17,166.04 84.43,164.83 83.73,163.57 83.09,162.25 82.49,160.89 81.93,159.48 81.43,158.03 80.97,156.54 80.56,155.01 80.19,153.45 79.88,151.87 79.61,150.26 79.39,148.63 79.22,146.99 79.10,145.33 79.02,143.67 79.00,142.00" stroke="#08101C" stroke-width="28" stroke-linejoin="round"/>
+<polyline fill="none" points="191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04" stroke="#43DED0" stroke-width="40" stroke-linejoin="round"/>
+<polyline fill="none" points="192.82,116.81 191.00,117.96 189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83 129.00,166.04 127.18,167.19" stroke="#08101C" stroke-width="28" stroke-linejoin="round"/>
+<polyline fill="none" points="189.15,119.17 187.29,120.43 185.41,121.75 183.51,123.11 181.60,124.52 179.68,125.97 177.75,127.46 175.80,128.99 173.85,130.55 171.89,132.13 169.92,133.74 167.94,135.37 165.96,137.01 163.97,138.67 161.99,140.33 160.00,142.00 158.01,143.67 156.03,145.33 154.04,146.99 152.06,148.63 150.08,150.26 148.11,151.87 146.15,153.45 144.20,155.01 142.25,156.54 140.32,158.03 138.40,159.48 136.49,160.89 134.59,162.25 132.71,163.57 130.85,164.83" stroke="#FFD24E" stroke-width="13" stroke-linejoin="round"/>
+</svg><b>Aztec DevOps <span>LATAM</span></b></a>
+</div></header>
+<main id="inicio">
+<div class="wrap lesson"><h1>¿Qué es el diseño de sistemas y cómo se toman decisiones?</h1></div>
+<div id="recursos"><div class="wrap">Transcripción y comandos</div></div>
+<div class="wrap body">
+<aside><div class="side">
+<div class="media"><div id="embed"><video controls playsinline preload="none" hidden><track label="Español" kind="captions" srclang="es" src=""></video></div>
+<nav aria-label="Enlaces del episodio"><a id="watch" hidden target="_blank" rel="noopener">YouTube ↗</a><a href="https://github.com/aztec-devops-latam/aztec-devops-latam/tree/main/system-design/01-system-design" target="_blank" rel="noopener">GitHub ↗</a><button id="resize" aria-controls="embed" hidden>Ampliar video</button></nav></div>
+<div class="tools"><label for="search">Buscar en esta sección</label><input id="search" type="search" placeholder="Buscar…"><details id="contents" open><summary>En esta página</summary><div id="toc"></div></details></div>
+</div></aside>
+<div id="content">
+<p hidden id="none" role="status">No encontramos ese texto. Prueba con otra palabra.</p>
+<article id="episodio"><div id="comandos"><details id="cmd-1"><summary>Cómo preparar los ejemplos</summary><p>Necesitas Python 3.10 o posterior. Si ya tienes el repositorio, entra directamente en la carpeta del episodio. Ejecuta los bloques desde esa carpeta.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">git clone git@github.com:aztec-devops-latam/aztec-devops-latam.git
+cd aztec-devops-latam/system-design/01-system-design
+</code></pre></div>
+<p>El catálogo de prueba ya incluye 30 artistas. Puedes hacer todas las búsquedas sin instalar paquetes.</p></details></div><div id="transcripcion"><section id="texto-1" data-title="La tarea de una estudiante y el catálogo de artistas"><h2><button class="stamp" data-at="0" type="button">00:00</button>La tarea de una estudiante y el catálogo de artistas</h2><p class="cue">Una estudiante en sus primeros años de ingeniería de software me pidió tener una llamada para mostrarme el código de cómo estaba resolviendo un proyecto de la universidad en Python, un programa para buscar artistas y sus álbumes leyendo de archivos JSON guardados en disco.</p></section><section id="texto-2" data-title="Eager loading y el costo de cargar todo en RAM"><h2><button class="stamp" data-at="14" type="button">00:14</button>Eager loading y el costo de cargar todo en RAM</h2><p class="cue">Durante la llamada discutimos estrategias que tomó para resolver la tarea. Su primera estrategia fue simplemente hacer que su programa cargara todo el directorio con los archivos JSON para tener los datos listos para usarse, tal como se muestra en el código en pantalla.</p><div class="command" id="cmd-2"><h3><button class="stamp" data-at="14" type="button">00:14</button>Guardar el catálogo completo</h3><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">python3 01_eager_loading/main.py Coldplay --albums
+</code></pre></div>
+<p>Anota el valor de «Retenida» y los álbumes que devuelve. <a download="01_eager_loading-artists.py" title="Descargar 01_eager_loading-artists.py" aria-label="Descargar 01_eager_loading-artists.py" href="data:text/plain;base64,aW1wb3J0IGpzb24KaW1wb3J0IG9zCgoKZGVmIGxvYWRfYWxsX2ZpbGVzKGZvbGRlcik6CiAgICBhbGxfZGF0YSA9IFtdCiAgICBmb3IgZmlsZW5hbWUgaW4gb3MubGlzdGRpcihmb2xkZXIpOgogICAgICAgIGlmIGZpbGVuYW1lLmVuZHN3aXRoKCIuanNvbiIpOgogICAgICAgICAgICBwYXRoID0gb3MucGF0aC5qb2luKGZvbGRlciwgZmlsZW5hbWUpCiAgICAgICAgICAgIHdpdGggb3BlbihwYXRoLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgICAgICBhbGxfZGF0YS5hcHBlbmQoanNvbi5sb2FkKGYpKQogICAgcmV0dXJuIGFsbF9kYXRhCg==">Ver la carga completa</a>.</p></div><p class="cue">Cuando revisaron su avance en la universidad, un profesor le señaló que había un problema con esto. Al ejecutar un programa, el sistema operativo crea un proceso, identificado con un Process ID o PID, y toda la información que cargas en variables queda viviendo en la memoria RAM mientras dura esa ejecución.</p><p class="cue">Para su tarea estaba usando entre 20 y 40 archivos JSON, así que funcionaba sin problema. Pero si esto fuera un proyecto más grande con cientos de miles de archivos, cargar todo el directorio de golpe podría saturar la memoria RAM y el programa no escalaría.</p><p class="cue">A este patrón de cargar todos los datos por adelantado, aunque todavía no los vayas a usar, se le conoce como Eager Loading o carga anticipada.</p></section><section id="texto-3" data-title="Lazy loading y la búsqueda por artista"><h2><button class="stamp" data-at="67" type="button">01:07</button>Lazy loading y la búsqueda por artista</h2><p class="cue">Así que con esta sugerencia pasó a una segunda estrategia más cercana al Lazy Loading o carga bajo demanda.</p><div class="command" id="cmd-3"><h3><button class="stamp" data-at="67" type="button">01:07</button>Conservar solo el índice</h3><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">python3 02_lazy_loading/main.py Coldplay --albums
+</code></pre></div>
+<p>Compara los resultados con los de la primera ejecución. El <a download="02_lazy_loading-artists.py" title="Descargar 02_lazy_loading-artists.py" aria-label="Descargar 02_lazy_loading-artists.py" href="data:text/plain;base64,aW1wb3J0IGpzb24KaW1wb3J0IG9zCgoKZGVmIGdldF9hcnRpc3RfaW5kZXgoYXJ0aXN0c19mb2xkZXIpOgogICAgaW5kZXggPSB7fQogICAgZm9yIGZpbGVuYW1lIGluIG9zLmxpc3RkaXIoYXJ0aXN0c19mb2xkZXIpOgogICAgICAgIGlmIGZpbGVuYW1lLmVuZHN3aXRoKCIuanNvbiIpOgogICAgICAgICAgICBwYXRoID0gb3MucGF0aC5qb2luKGFydGlzdHNfZm9sZGVyLCBmaWxlbmFtZSkKICAgICAgICAgICAgd2l0aCBvcGVuKHBhdGgsICJyIiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgICAgIGRhdGEgPSBqc29uLmxvYWQoZikKICAgICAgICAgICAgICAgIGluZGV4W2RhdGFbIm5hbWUiXV0gPSBkYXRhWyJpZCJdCiAgICByZXR1cm4gaW5kZXgKCgpkZWYgZ2V0X2FydGlzdF9ieV9pZChhcnRpc3RzX2ZvbGRlciwgYXJ0aXN0X2lkKToKICAgIHBhdGggPSBvcy5wYXRoLmpvaW4oYXJ0aXN0c19mb2xkZXIsIGYie2FydGlzdF9pZH0uanNvbiIpCiAgICB3aXRoIG9wZW4ocGF0aCwgInIiLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIHJldHVybiBqc29uLmxvYWQoZikK">índice de artistas</a> conserva nombres e identificadores. Al buscar a Coldplay se vuelve a leer su ficha.</p></div><p class="cue">En lugar de mantener todos los archivos completos en memoria, leía desde disco extrayendo únicamente las llaves que necesitaba, como el nombre y el ID del artista, para así armar un índice ligero y después solo abrir el archivo puntual de ese artista cuando alguien lo buscaba.</p></section><section id="texto-4" data-title="Cómo está organizado el proyecto"><h2><button class="stamp" data-at="90" type="button">01:30</button>Cómo está organizado el proyecto</h2><p class="cue">Esta estrategia me pareció más razonable, pero noté que había organizado su código separándolo en archivos con nombres como artists.py, albums.py, etc., mezclando dentro de cada uno la lectura de archivos JSON, la lógica y los prints. Le sugerí refactorizar a otra estructura explicando que la lógica que se encarga de leer los datos podría estar mejor organizada en un archivo dedicado exclusivamente al acceso de datos, ya que un programa de este tipo es el candidato ideal para explorar otras arquitecturas y escalarse después hacia una base de datos persistente, ya sea relacional como PostgreSQL o MySQL, donde los datos viven en tablas estructuradas con relaciones entre sí, o no relacional o documental.</p><div class="command" id="cmd-4"><h3><button class="stamp" data-at="90" type="button">01:30</button>Seguir una búsqueda en el proyecto original del laboratorio</h3><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">python3 03_unstructured/main.py
+</code></pre></div>
+<p>Prueba con Coldplay y luego con un nombre inexistente. Pulsa Enter en una línea vacía para salir.</p></div><p class="cue">Como MongoDB, que guarda documentos muy parecidos a estos mismos archivos JSON.</p></section><section id="texto-5" data-title="Una propuesta de refactor con MVC"><h2><button class="stamp" data-at="138" type="button">02:18</button>Una propuesta de refactor con MVC</h2><p class="cue">Le propuse una estructura tipo MVC, conocido como modelo vista controlador, donde la vista se encarga únicamente de la interfaz de usuario.</p><div class="command" id="cmd-5"><h3><button class="stamp" data-at="138" type="button">02:18</button>Repetir la búsqueda con MVC</h3><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">python3 04_mvc_refactor/main.py
+</code></pre></div>
+<p>Prueba los mismos nombres. ¿Dónde cambiarías la lectura de datos si el catálogo pasara a una base de datos? <a download="04_mvc_refactor-model.py" title="Descargar 04_mvc_refactor-model.py" aria-label="Descargar 04_mvc_refactor-model.py" href="data:text/plain;base64,aW1wb3J0IGpzb24KZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCgoKY2xhc3MgSnNvbk11c2ljU3RvcmU6CiAgICBkZWYgX19pbml0X18oc2VsZik6CiAgICAgICAgc2VsZi5kYXRhID0gUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpLnBhcmVudHNbMV0gLyAiZGF0YSIKICAgICAgICBzZWxmLmluZGV4ID0ge30KICAgICAgICBmb3IgcGF0aCBpbiAoc2VsZi5kYXRhIC8gImFydGlzdHMiKS5nbG9iKCIqLmpzb24iKToKICAgICAgICAgICAgd2l0aCBvcGVuKHBhdGgsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgICAgICBhcnRpc3QgPSBqc29uLmxvYWQoZikKICAgICAgICAgICAgc2VsZi5pbmRleFthcnRpc3RbIm5hbWUiXS5jYXNlZm9sZCgpXSA9ICgKICAgICAgICAgICAgICAgIGFydGlzdFsibmFtZSJdLCBhcnRpc3RbImlkIl0pCgogICAgZGVmIGZpbmQoc2VsZiwgbmFtZSk6CiAgICAgICAgcmV0dXJuIHNlbGYuaW5kZXguZ2V0KG5hbWUuY2FzZWZvbGQoKSkKCiAgICBkZWYgYWxidW1zKHNlbGYsIGFydGlzdF9pZCk6CiAgICAgICAgcGF0aCA9IHNlbGYuZGF0YSAvICJhbGJ1bXMiIC8gZiJ7YXJ0aXN0X2lkfS5qc29uIgogICAgICAgIHdpdGggb3BlbihwYXRoLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgICAgICByZXR1cm4ganNvbi5sb2FkKGYpWyJpdGVtcyJdCg==">Revisar el modelo</a>.</p></div><p class="cue">En este caso sería mostrar el menú e imprimir resultados en consola. El controlador coordina el flujo y las reglas de negocio sin saber dónde viven los datos y el modelo encapsula el acceso y la lectura de datos. De esta manera, la lógica que se encarga de leer los archivos JSON podría cambiarse en un futuro por consultas a una base de datos sin mayor problema.</p><p class="cue">Solo tendría que modificar model.py, lo que idealmente resultaría en refactors más limpios y una lógica mejor distribuida y predecible para sus otros colaboradores.</p></section><section id="texto-6" data-title="Por qué la estudiante me dijo que no"><h2><button class="stamp" data-at="178" type="button">02:58</button>Por qué la estudiante me dijo que no</h2><p class="cue">La estudiante me dijo que no, ya que no era parte de los requisitos de la tarea, y al ser un proyecto en equipo estaría tocando varias partes del código que le correspondían a otros compañeros. Entonces, considerando el tiempo que faltaba para entregar y que el programa ya estaba funcional en este momento, sería riesgoso y el costo-beneficio no valía la pena en ese momento para ella. Me pareció interesante que, inadvertidamente, ella ya ejercitaba algunos de los principios del diseño y planeación de sistemas, no optimizar tempranamente y evaluar y balancear las ventajas y desventajas de hacerlo. Y aquí hay un matiz importante, aunque técnicamente mi sugerencia era correcta, su negativa también lo era. Para una tarea de dos semanas que no se iba a conectar a una base de datos nunca, refactorizar agregaba un riesgo que no traía un beneficio palpable a corto plazo, salvo el beneficio de aprender a organizar el código de maneras estándar para la industria.</p><p class="cue">Pero esto lo puede aprender ella a futuro y sobre la marcha, no es urgente en este momento. Entender que cualquier decisión que se toma sobre un sistema viene con un beneficio, pero también con una consecuencia, es uno de los temas más recurrentes a la hora de diseñar sistemas.</p></section><section id="texto-7" data-title="¿Qué es System Design? ¿Qué son los tradeoffs?"><h2><button class="stamp" data-at="248" type="button">04:08</button>¿Qué es System Design? ¿Qué son los tradeoffs?</h2><p class="cue">Notando esto, hablamos unos minutos más y le pregunté si en su currículum venía algún tema de diseño de sistemas, o, como me referiré a este concepto en este canal de ahora en adelante, System Design. Me respondió que no, y me preguntó qué era System Design.</p><p class="cue">Me gusta ver este tema empezando por definir qué es un sistema. Un sistema es una serie de elementos que interactúan entre sí para un objetivo común. Por tanto, System Design se refiere a la planeación y el diseño de cómo distintos componentes de un sistema interactúan entre sí, definiendo sus flujos y balanceando la toma de decisiones para que el software cumpla un objetivo. A este balance entre decisiones se le conoce como tradeoffs, término que usaré de ahora en adelante.</p></section><section id="texto-8" data-title="Cómo interactúan el proceso, la RAM y el disco"><h2><button class="stamp" data-at="294" type="button">04:54</button>Cómo interactúan el proceso, la RAM y el disco</h2><p class="cue">Por ejemplo, este es el diseño a grandes rasgos de la aplicación en la que ella estaba trabajando. Como mencionamos hace un momento, cuando ejecuta su script, el sistema operativo crea un proceso con su propio Process ID y su propio espacio en memoria.</p><p class="cue">A través de llamadas al sistema como open y read hacia el File System, su código jala datos desde el almacenamiento persistente en disco hacia la RAM. Esos diccionarios en memoria son rápidos de consultar pero solo viven en este Process ID que sigue corriendo. En cuanto se cierra el programa, esa memoria se libera, mientras que los JSON siguen persistiendo en disco.</p></section><section id="texto-9" data-title="Disponibilidad, costos, performance y mantenibilidad"><h2><button class="stamp" data-at="332" type="button">05:32</button>Disponibilidad, costos, performance y mantenibilidad</h2><p class="cue">Ahora, quiero listar solo algunos de los términos relevantes a este video de los muchos que suelen estar en consideración al evaluar tradeoffs. Considerando que en otros videos se tratarán estos y más con mayor detalle. Disponibilidad o availability. Usando Facebook como ejemplo, cuando Facebook funciona correctamente se dice que está arriba o que está disponible.</p><p class="cue">Cuando Facebook se cae o no funciona, se dice que no está disponible. La disponibilidad suele medirse en un porcentaje dentro de un rango de tiempo. Por ejemplo, si Facebook se cae 525 minutos, que vienen siendo unas 8 horas y 45 minutos, en el transcurso de un año, su disponibilidad es del 99.9% ya que se usa esta fórmula para sacar ese porcentaje.</p><p class="cue">Costos. Los sistemas que usan más recursos, por ejemplo, más memoria RAM, más CPU o infraestructura redundante suelen ser más costosos. Performance. ¿Qué tan rápido responde un sistema? Esto es la latencia. ¿Y cuánto trabajo puede procesar por segundo?</p><p class="cue">A esto se le conoce como throughput. Mantenibilidad. ¿Qué tan sencillo es modificar o evolucionar el sistema sin romper lo demás? Por ejemplo, dejar toda la estructura de archivos aislada en model.py por si después toca cambiar el almacenamiento.</p></section><section id="texto-10" data-title="¿Qué cambia si llegan miles de usuarios?"><h2><button class="stamp" data-at="407" type="button">06:47</button>¿Qué cambia si llegan miles de usuarios?</h2><p class="cue">Entonces, en este caso su tarea era solo un proceso leyendo del disco local. Si mañana miles de usuarios tuvieran que consultarlo al mismo tiempo por la red, la memoria RAM de un solo Process ID y unos JSON locales probablemente ya no bastarían y pasaríamos a necesitar varias réplicas detrás de un load balancer, un caché compartido en memoria como Redis y una base de datos persistente.</p></section><section id="texto-11" data-title="High-level design y low-level design"><h2><button class="stamp" data-at="430" type="button">07:10</button>High-level design y low-level design</h2><p class="cue">Quiero definir dos categorías del System Design relevantes a este video. El High Level Design es la práctica de pensar y hacer diagramas de cómo distintos componentes de un sistema interactuarían entre sí. Aquí es donde definimos qué tipo de almacenamiento usar.</p><p class="cue">Por ejemplo, si vamos a usar archivos en un disco duro o una base de datos distribuida, load balancers, caché tipo Redis, etc. El Low Level Design es cuando se define la estructura interna del código. Módulos, diseño y organización de clases, esquemas, estructuras de datos y el dominio en general que modele la lógica del negocio. Esta es la parte que sugerí mejorar del proyecto anterior.</p><p class="cue">El punto que quiero establecer es que hay un tradeoff implícito en la toma de decisiones durante la planeación y diseño de un sistema, ya que conforme se busca mayor disponibilidad, la arquitectura se vuelve más compleja para aguantar mayor escala.</p><p class="cue">Esto trae consigo mayores costos y una mayor complejidad operativa.</p></section><section id="texto-12" data-title="¿Buscarías un 100 % de disponibilidad?"><h2><button class="stamp" data-at="484" type="button">08:04</button>¿Buscarías un 100 % de disponibilidad?</h2><p class="cue">Hace no mucho tuve una entrevista donde me tendieron una trampa con la siguiente pregunta. Si quisiéramos tener 100% de disponibilidad en todos nuestros servicios, ¿qué podríamos hacer? Respondí que en lo personal no creo que eso sea una buena idea. Primero, porque no todos los servicios son críticos.</p><p class="cue">Y segundo, aunque pueda sonar contraintuitivo, la realidad es que un ingeniero senior entiende que en la mayoría de los casos el 100% de disponibilidad en la práctica no es alcanzable. Ni siquiera los servicios core de AWS ofrecen una disponibilidad del 100%.</p><p class="cue">El tradeoff de conseguir una alta disponibilidad es costo y complejidad operativa, así que es algo que se tiene que pensar muy bien antes de buscarlo.</p></section><section id="texto-13" data-title="System Design desde DevOps y SRE"><h2><button class="stamp" data-at="524" type="button">08:44</button>System Design desde DevOps y SRE</h2><p class="cue">Las experiencias que te acabo de contar me inspiraron a decidir que uno de los temas centrales de este canal serían aquellos adyacentes al System Design. Al ser esta una disciplina formal que ahora forma parte de los procesos de evaluación de habilidades de ingenieros de software, incluyendo aquí no solo desarrollo de productos, sino también roles como DevOps, SRE, Platform Engineering o incluso SysAdmins que en la práctica construimos y operamos sistemas de software. Se ha convertido en un tema que exige cualidades que se pueden pulir y practicar para convertirnos en mejores ingenieros.</p><p class="cue">Un detalle que encuentro interesante es que el concepto de System Design de alguna manera parece haber sido secuestrado por toda esta industria que prepara desarrolladores para entrevistas y el contenido existente suele estar más asociado al backend y orientado a productos.</p><p class="cue">Es más común ver un Diseña Twitter o diseña Uber que diseña DNS o diseña un sistema de observabilidad o de CI/CD. Aunque encuentro el contenido orientado a Backend Engineers muy útil e interesante. He ejercido mi experiencia mayormente en puestos tipo DevOps, SRE y Platform Engineering y considero que hay aportaciones valiosas que puedo traer al mundo de System Design al llevar los temas que en DevOps suelen verse solo como tooling. O uso de herramientas hacia la comprensión de cómo fueron diseñadas estas herramientas y qué hay detrás de ellas.</p></section><section id="texto-14" data-title="¿Y si tuviéramos que reinventar las herramientas de hoy?"><h2><button class="stamp" data-at="606" type="button">10:06</button>¿Y si tuviéramos que reinventar las herramientas de hoy?</h2><p class="cue">Hay un meme que me gusta mucho para justificar por qué el System Design es de mis favoritos. A veces me imagino que si viajase al pasado y me tocase resolver algún problema moderno de ingeniería de software sin las herramientas que hoy damos por sentadas, sería de gran ayuda entender los principios detrás de su diseño.</p><p class="cue">Los flujos de cómo interactúan con otros componentes, así como los tradeoffs a los que se someten. De esta manera, si viajásemos al pasado, podríamos aportar avances a la ingeniería de software, aún si no poseemos las habilidades para codificar el sistema por nosotros mismos, ya que podríamos establecer las bases del diseño para que un equipo de trabajo contribuyera con la implementación.</p><p class="cue">Pero bueno, basta de imaginar. Mi punto es dar a entender que estos diseños forman parte del proceso de problem solving necesario para aterrizar soluciones y mejoras al mundo de la ingeniería de software.</p></section><section id="texto-15" data-title="Cómo está diseñado Terraform"><h2><button class="stamp" data-at="659" type="button">10:59</button>Cómo está diseñado Terraform</h2><p class="cue">Para cerrar, hagamos un ejercicio rápido de System Design analizando la manera como funciona Terraform, una herramienta común para definir infraestructura como código. Terraform es, a grandes rasgos, un binario que utiliza una arquitectura modular basada en plugins, conocidos como providers, los cuales encapsulan la lógica necesaria para interactuar con las APIs de distintos sistemas.</p></section><section id="texto-16" data-title="Las APIs y el switch de la luz"><h2><button class="stamp" data-at="682" type="button">11:22</button>Las APIs y el switch de la luz</h2><p class="cue">API es el acrónimo de Application Programming Interface. Piensa lo siguiente. Una interfaz es aquello que permite a dos entidades interactuar entre sí. Por ejemplo, el switch de la luz de tu casa es una interfaz para interactuar con la electricidad.</p><p class="cue">De esta misma manera, los comandos que escribes en una terminal representan una interfaz para interactuar con Terraform. Y Terraform, a través de sus providers, interactúa con las APIs que exponen los distintos sistemas.</p></section><section id="texto-17" data-title="Los providers de AWS y local"><h2><button class="stamp" data-at="709" type="button">11:49</button>Los providers de AWS y local</h2><p class="cue">Así, mientras el provider de AWS interactúa con las APIs de Amazon para crear recursos en la nube, también existe un provider llamado local que puede interactuar directamente con las APIs de nuestro sistema operativo para crear archivos en nuestro disco duro.</p><div class="command" id="cmd-6"><h3><button class="stamp" data-at="709" type="button">11:49</button>Inspeccionar el provider local</h3><p>Con Terraform CLI instalado y acceso a Internet, revisa el <a download="05_terraform_examples-local_file-main.tf" title="Descargar 05_terraform_examples-local_file-main.tf" aria-label="Descargar 05_terraform_examples-local_file-main.tf" href="data:text/plain;base64,dGVycmFmb3JtIHsKICByZXF1aXJlZF9wcm92aWRlcnMgewogICAgbG9jYWwgPSB7CiAgICAgIHNvdXJjZSAgPSAiaGFzaGljb3JwL2xvY2FsIgogICAgICB2ZXJzaW9uID0gIn4+IDIuNSIKICAgIH0KICB9Cn0KCnJlc291cmNlICJsb2NhbF9maWxlIiAibm90YSIgewogIGZpbGVuYW1lID0gIiR7cGF0aC5tb2R1bGV9L2hvbGEudHh0IgogIGNvbnRlbnQgID0gIkFyY2hpdm8gY3JlYWRvIHBvciBlbCBwcm92aWRlciBsb2NhbC5cbiIKfQo=">recurso local</a>. El plan muestra qué archivo se crearía.</p>
+<div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cd 05_terraform_examples/local_file
+terraform init
+terraform validate
+terraform plan
+cd ../..
+</code></pre></div></div><p class="cue">Uno de los tradeoffs de esta arquitectura de providers es que, si bien introducimos cierta complejidad al tener que administrar plugins independientes y sus respectivas versiones, también evitamos tener que incluir las implementaciones de miles de plataformas dentro de un solo ejecutable.</p></section><section id="texto-18" data-title="Un bucket de S3 con curl y HCL"><h2><button class="stamp" data-at="742" type="button">12:22</button>Un bucket de S3 con curl y HCL</h2><p class="cue">Aquí quiero echar a volar tu imaginación con un ejemplo de cómo podríamos usar un comando curl en nuestra terminal para interactuar con un bucket de S3, pero también tenemos su equivalente en HashiCorp Language.</p><div class="command" id="cmd-7"><h3><button class="stamp" data-at="742" type="button">12:22</button>Comparar curl y HCL</h3><div class="snippet"><button class="copy">Copiar</button><pre><code class="language-bash">cat 05_terraform_examples/aws_s3/curl_s3_example.sh
+cat 05_terraform_examples/aws_s3/main.tf
+</code></pre></div>
+<p>Estos comandos solo muestran la <a download="05_terraform_examples-aws_s3-curl_s3_example.sh" title="Descargar 05_terraform_examples-aws_s3-curl_s3_example.sh" aria-label="Descargar 05_terraform_examples-aws_s3-curl_s3_example.sh" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgYmFzaAojIFNvbG8gcmVmZXJlbmNpYS4gRWwgUFVUIGNyZWEgdW4gYnVja2V0IHJlYWwgZW4gdXMtZWFzdC0xLgpzZXQgLWV1byBwaXBlZmFpbAppZiBbWyAkezE6LX0gIT0gLS1jcmVhciB8fCAkIyAhPSAyIF1dOyB0aGVuCiAgZWNobyAiU29sbyByZWZlcmVuY2lhLiBObyBzZSBlbnZpYXJvbiBzb2xpY2l0dWRlcyBhIEFXUy4iCiAgZXhpdCAwCmZpCmJ1Y2tldD0kMgpbWyAkYnVja2V0ID1+IF5bYS16MC05XVthLXowLTktXXsxLDYxfVthLXowLTldJCBdXSB8fCBleGl0IDIKOiAiJHtBV1NfQUNDRVNTX0tFWV9JRDo/fSIgIiR7QVdTX1NFQ1JFVF9BQ0NFU1NfS0VZOj99IgojIEVudsOtYSBsYXMgY3JlZGVuY2lhbGVzIHBvciBzdGRpbiBwYXJhIGV2aXRhciBleHBvbmVybGFzIGVuIGxhIGxpc3RhIGRlIHByb2Nlc29zLgp7CiAgcHJpbnRmICd1c2VyID0gIiVzOiVzIlxuJyAiJEFXU19BQ0NFU1NfS0VZX0lEIiAiJEFXU19TRUNSRVRfQUNDRVNTX0tFWSIKICBpZiBbWyAtbiAke0FXU19TRVNTSU9OX1RPS0VOOi19IF1dOyB0aGVuCiAgICBwcmludGYgJ2hlYWRlciA9ICJ4LWFtei1zZWN1cml0eS10b2tlbjogJXMiXG4nICIkQVdTX1NFU1NJT05fVE9LRU4iCiAgZmkKfSB8IGN1cmwgLS1jb25maWcgLSAtLWZhaWwgLS1zaG93LWVycm9yIC0tcmVxdWVzdCBQVVQgXAogICAgLS1hd3Mtc2lndjQgImF3czphbXo6dXMtZWFzdC0xOnMzIiBcCiAgICAiaHR0cHM6Ly8ke2J1Y2tldH0uczMudXMtZWFzdC0xLmFtYXpvbmF3cy5jb20vIgo=">petición con curl</a> y la <a download="05_terraform_examples-aws_s3-main.tf" title="Descargar 05_terraform_examples-aws_s3-main.tf" aria-label="Descargar 05_terraform_examples-aws_s3-main.tf" href="data:text/plain;base64,dGVycmFmb3JtIHsKICByZXF1aXJlZF9wcm92aWRlcnMgewogICAgYXdzID0gewogICAgICBzb3VyY2UgID0gImhhc2hpY29ycC9hd3MiCiAgICAgIHZlcnNpb24gPSAifj4gNS4wIgogICAgfQogIH0KfQoKcHJvdmlkZXIgImF3cyIgewogIHJlZ2lvbiA9ICJ1cy1lYXN0LTEiCn0KCnZhcmlhYmxlICJidWNrZXQiIHsKICB0eXBlID0gc3RyaW5nCn0KCnJlc291cmNlICJhd3NfczNfYnVja2V0IiAiZGVtbyIgewogIGJ1Y2tldCA9IHZhci5idWNrZXQKfQo=">declaración en HCL</a>. No necesitas credenciales para leerlas. HCL significa HashiCorp Configuration Language.</p></div><p class="cue">Obviamente, esta es una versión bastante simplificada de todo lo que pasa por debajo de Terraform. Si quieren ver un video dedicado exclusivamente a desmenuzar su arquitectura a fondo, déjelo en los comentarios.</p></section><section id="texto-19" data-title="Cómo practicar System Design"><h2><button class="stamp" data-at="765" type="button">12:45</button>Cómo practicar System Design</h2><p class="cue">En conclusión, considero que el System Design puede tratarse como cualquier otra habilidad a mejorar. Mientras mayor sea el número de sistemas de los que estudiamos su arquitectura, diseño y tradeoffs, iremos adquiriendo más herramientas para entender con mayor precisión cómo funcionan los sistemas que usamos en el día a día.</p><p class="cue">Otorgándonos más visibilidad de los componentes que vienen implícitos al momento de usar dichas herramientas, mejorando así nuestras habilidades de debugueo, planeación y capacidad de crear soluciones a la medida de algún problema que se nos presente.</p></section></div></article>
+
+</div></div></main>
+<footer><div class="wrap"><b>Aztec DevOps LATAM</b><ul></ul><a href="#inicio">Volver arriba ↑</a></div></footer>
+<script>"use strict";
+const $ = (s) => document.querySelector(s),
+  all = (s) => Array.from(document.querySelectorAll(s));
+const cfg = document.body.dataset,
+  search = $("#search"),
+  toc = $("#toc"),
+  player = $("video"),
+  embed = $("#embed");
+if (cfg.yt) {
+  $("#watch").hidden = false;
+  $("#watch").href = "https://www.youtube.com/watch?v=" + cfg.yt;
+}
+let youtube;
+if (cfg.src) {
+  player.src = cfg.src;
+  player.hidden = false;
+} else if (cfg.yt) {
+  const frame = document.createElement("iframe");
+  frame.title = document.title;
+  frame.allowFullscreen = true;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  const url = "https://www.youtube-nocookie.com/embed/" + cfg.yt +
+    "?playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+  frame.src = url;
+  embed.append(frame);
+
+  window.onYouTubeIframeAPIReady = () => {
+    new YT.Player(frame, {events: {onReady: e => { youtube = e.target; }}});
+  };
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  document.head.append(api);
+  frame.dataset.base = url;
+}
+all("[data-at]").forEach(b => {
+  b.disabled = !(cfg.src || cfg.yt);
+  if (!b.disabled) b.title = "Reproducir desde " + b.textContent;
+  b.onclick = () => {
+    const time = Number(b.dataset.at);
+    if (cfg.src) {
+      player.currentTime = time;
+      player.play().catch(() => {});
+    } else if (youtube) {
+      youtube.seekTo(time, true);
+      youtube.playVideo();
+    } else {
+      const frame = $("#embed iframe");
+      frame.src = frame.dataset.base + "&start=" + time + "&autoplay=1";
+    }
+  };
+});
+all(".copy").forEach(
+  (b) =>
+    (b.onclick = async () => {
+      let ok = true;
+      const el = b.nextElementSibling;
+      try {
+        await navigator.clipboard.writeText(el.textContent.trimEnd());
+      } catch {
+        const range = document.createRange(),
+          sel = getSelection();
+        range.selectNodeContents(el);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+        if (ok) sel.removeAllRanges();
+      }
+      b.textContent = ok ? "Copiado ✓" : "Seleccionado";
+      setTimeout(() => (b.textContent = "Copiar"), 1700);
+    }),
+);
+let items = [];
+function fold(s) {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+function mark() {
+  const active =
+    items.filter(([sec]) => sec.getBoundingClientRect().top <= 128).pop() ||
+    items[0];
+  items.forEach((pair) =>
+    pair === active
+      ? pair[1].setAttribute("aria-current", "location")
+      : pair[1].removeAttribute("aria-current"),
+  );
+}
+function filter() {
+  const key = fold(search.value.trim());
+  toc.replaceChildren();
+  items = [];
+  $("#episodio").querySelectorAll("section").forEach((sec) => {
+    sec.hidden = !fold(sec.textContent).includes(key);
+    if (sec.hidden) return;
+    const a = document.createElement("a");
+    a.textContent = sec.dataset.title;
+    a.href = "#" + sec.id;
+    toc.append(a);
+    items.push([sec, a]);
+  });
+  $("#none").hidden = !!items.length;
+  mark();
+}
+const mobile = matchMedia("(max-width:900px)");
+$("#contents").open = !mobile.matches;
+function route() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.closest("section")?.hidden) search.value = "";
+  const setup = $("#comandos details");
+  if (setup && (target === setup || target?.id === "comandos")) setup.open = true;
+  filter();
+  if (mobile.matches) $("#contents").open = false;
+  if (target)
+    requestAnimationFrame(() => {
+      if (target.id === "inicio") window.scrollTo(0, 0);
+      else (target.id === "episodio" ? $("#recursos") : target).scrollIntoView();
+    });
+}
+search.oninput = () => {
+  filter();
+  $("#contents").open = !mobile.matches;
+  $("#recursos").scrollIntoView();
+};
+window.addEventListener("hashchange", route);
+window.addEventListener("scroll", mark, { passive: true });
+route();
+
+const resizeVideo = $("#resize");
+resizeVideo.hidden = !(cfg.yt || cfg.src);
+function setLarge(large) {
+  const anchor = all("#episodio h2, .cue, .command").find(el =>
+    el.getBoundingClientRect().bottom > innerHeight / 2);
+  const top = anchor?.getBoundingClientRect().top;
+  document.body.classList.toggle("large-video", large);
+  document.dispatchEvent(new CustomEvent("video-size", {detail: large}));
+  resizeVideo.textContent = large ? "Tamaño normal" : "Ampliar video";
+  if (anchor && scrollY > 320)
+    window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+}
+resizeVideo.onclick = () => setLarge(!document.body.classList.contains("large-video"));
+mobile.addEventListener("change", () => setLarge(false));
+</script>
+</body></html>
