@@ -1,4 +1,4 @@
-# System Design 01 · Introducción al diseño de sistemas
+# System Design 01 · Diseñar sistemas es aprender a tomar decisiones
 
 Para mostrar los álbumes de un artista, ¿cuánto del catálogo necesitas mantener en memoria?
 

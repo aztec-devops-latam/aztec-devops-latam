@@ -32,7 +32,7 @@
     </tr>
     <tr>
       <td>System Design</td>
-      <td><a href="system-design/01-system-design/">01 · Introducción al diseño de sistemas</a></td>
+      <td><a href="system-design/01-system-design/">01 · Diseñar sistemas es aprender a tomar decisiones</a></td>
       <td>
         <a href="system-design/01-system-design/01_eager_loading/">Carga completa</a> ·
         <a href="system-design/01-system-design/02_lazy_loading/">Carga bajo demanda</a> ·
