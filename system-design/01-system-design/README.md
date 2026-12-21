@@ -1,8 +1,10 @@
-# Fundamentos 02 · Introducción al diseño de sistemas
+# System Design 01 · Introducción al diseño de sistemas
 
 Para mostrar los álbumes de un artista, ¿cuánto del catálogo necesitas mantener en memoria?
 
 En este episodio partimos de una aplicación de música en Python. Probamos dos formas de leer el mismo catálogo, medimos la memoria que ocupa cada una y reorganizamos el código para poder cambiar el almacenamiento sin reescribir el menú.
+
+[Transcripción por capítulos](https://aztecdevopslatam.live/system-design/introduccion/) · [Comandos por minuto](comandos.md)
 
 ## Busca tu primer artista
 
@@ -11,7 +13,7 @@ Necesitas **Python 3.10 o posterior**. Los ejemplos usan la biblioteca estándar
 Desde la raíz del repositorio, ejecuta lo siguiente. Usa la misma carpeta para los demás ejemplos.
 
 ```bash
-cd fundamentos/02-system-design
+cd system-design/01-system-design
 python3 01_eager_loading/main.py Coldplay --albums
 ```
 

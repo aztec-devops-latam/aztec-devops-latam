@@ -31,13 +31,15 @@
       </td>
     </tr>
     <tr>
-      <td>Fundamentos</td>
-      <td><a href="fundamentos/02-system-design/">Introducción al diseño de sistemas</a></td>
+      <td>System Design</td>
+      <td><a href="system-design/01-system-design/">01 · Introducción al diseño de sistemas</a></td>
       <td>
-        <a href="fundamentos/02-system-design/01_eager_loading/">Carga completa</a> ·
-        <a href="fundamentos/02-system-design/02_lazy_loading/">Carga bajo demanda</a> ·
-        <a href="fundamentos/02-system-design/04_mvc_refactor/">MVC</a> ·
-        <a href="fundamentos/02-system-design/05_terraform_examples/">Terraform</a>
+        <a href="system-design/01-system-design/01_eager_loading/">Carga completa</a> ·
+        <a href="system-design/01-system-design/02_lazy_loading/">Carga bajo demanda</a> ·
+        <a href="system-design/01-system-design/04_mvc_refactor/">MVC</a> ·
+        <a href="system-design/01-system-design/05_terraform_examples/">Terraform</a> ·
+        <a href="system-design/01-system-design/comandos.md">Comandos por minuto</a> ·
+        <a href="https://aztecdevopslatam.live/system-design/introduccion/">Página del episodio</a>
       </td>
     </tr>
   </tbody>
@@ -45,7 +47,7 @@
 
 ## Cómo usar el repositorio
 
-En GitHub, descarga el ZIP desde **Code** o clona el repositorio. Para probar System Design con Python 3.10 o posterior, ejecuta `python3 fundamentos/02-system-design/02_lazy_loading/main.py --albums` desde la raíz.
+En GitHub, descarga el ZIP desde **Code** o clona el repositorio. Para probar System Design con Python 3.10 o posterior, ejecuta `python3 system-design/01-system-design/02_lazy_loading/main.py --albums` desde la raíz.
 
 El nombre de cada archivo coincide con el que aparece en pantalla. Si su contenido cambia, cada versión vive en una carpeta distinta. Así puedes comparar las dos en el mismo commit.
 
